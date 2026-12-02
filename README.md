@@ -1,0 +1,38 @@
+# Ventek Automation and Robotics — website
+
+A single-page corporate website with a real-time 3D robotic welding cell in the hero.
+
+## What to deploy
+
+Upload the contents of **`site/`** to any static host (Netlify, Vercel, Cloudflare Pages, S3, cPanel or a plain web server).
+There is no server code. Everything the page needs (3D engine, animation libraries, images) is inside `site/`.
+The only external request is Google Fonts.
+
+`site/index.html` also opens straight from disk (double-click), but for the 3D scene to render at full quality, serve it over http(s).
+
+## Editing
+
+| What | Where |
+|---|---|
+| Page text, sections, contact details | `site/index.html` |
+| Styling (colours, spacing, responsive rules) | `site/assets/css/style.css` (brand colours are the CSS variables at the top) |
+| Project portfolio (titles, customers, specs, images) | `src/data.js` → `PROJECTS` |
+| Customer logo wall | `src/data.js` → `CLIENTS` (images in `site/assets/img/clients/`) |
+| 3D welding cell | `src/robot.js` |
+| Scroll animations, menu, lightbox, form | `src/main.js` |
+
+After changing anything in `src/`, rebuild the bundle:
+
+```bash
+npm install        # first time only
+npm run build      # writes site/assets/js/app.js
+npm run dev        # live dev server at http://localhost:5173
+```
+
+## Notes
+
+- **Contact form:** the site has no backend, so the form opens the visitor's email app with the enquiry addressed to `marketing@ventekautomation.com`. To collect submissions directly, point the form at a form service (Formspree, Netlify Forms, etc.) in `setupForm()` in `src/main.js`.
+- **Social links:** the current site lists Facebook, Twitter and YouTube but their URLs weren't available, so they're not included. Add them to the footer in `index.html`.
+- **Domain:** the canonical URL and Open Graph tags in `index.html` assume `https://ventek.in/`.
+- **Accessibility and performance:** respects `prefers-reduced-motion`, renders the 3D scene only while the hero is visible, lowers resolution automatically on slow devices, and falls back to a static image if WebGL 2 isn't available.
+- All content, figures, project details and imagery come from the Ventek 2026 company deck and the existing ventek.in site.
