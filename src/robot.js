@@ -8,7 +8,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const BRAND_ORANGE = 0xee7d21;
-const BG = 0x0a0f16;
+const DEFAULT_BG = 0x0a0f16;
 const BASE_AZ = -0.35;  // camera azimuth around the cell (rad, from +Z)
 const BASE_EL = 0.2;  // camera elevation (rad)
 
@@ -36,6 +36,9 @@ const lerp = THREE.MathUtils.lerp;
 
 export function createRobotScene(container, options = {}) {
   const reducedMotion = !!options.reducedMotion;
+  const BG = options.background ?? DEFAULT_BG;
+  // optional page-supplied framing: (aspect) => { shiftX, shiftY, dist }
+  const framing = typeof options.framing === 'function' ? options.framing : null;
   const isSmall = window.matchMedia('(max-width: 820px), (pointer: coarse)').matches;
 
   // ---------------------------------------------------------------- renderer
@@ -220,7 +223,7 @@ export function createRobotScene(container, options = {}) {
   add(j2, cylZ(0.2, 0.34, 64), M.orange);
   add(j2, armLink(L1, 0.17, 0.13, 0.24), M.orange);
   // brand decal on the upper arm
-  const decal = makeDecal();
+  const decal = makeDecal(options.decalFont);
   decal.position.set(0, L1 * 0.47, 0.1512);
   decal.rotation.z = Math.PI / 2;
   j2.add(decal);
@@ -602,11 +605,16 @@ export function createRobotScene(container, options = {}) {
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
     const aspect = W / H;
-    if (aspect >= 1.15) {
+    if (framing) {
+      layout = framing(aspect);
+    } else if (aspect >= 1.15) {
       layout = { shiftX: aspect > 1.6 ? 0.24 : 0.2, shiftY: -0.06, dist: 8.4 * clamp(1.75 / aspect, 0.95, 1.3) };
     } else {
       layout = { shiftX: aspect < 0.75 ? 0.04 : 0, shiftY: aspect < 0.75 ? 0.25 : 0.2, dist: 7.0 * clamp(1.25 / aspect, 1.1, 2.0) };
     }
+    // fog follows the camera distance so a far-framed (portrait) view isn't washed out
+    scene.fog.near = layout.dist - 0.9;
+    scene.fog.far = layout.dist + 8.6;
     camera.setViewOffset(W, H, -W * layout.shiftX, -H * layout.shiftY, W, H);
     camera.updateProjectionMatrix();
   }
@@ -774,12 +782,12 @@ function makeGlowTexture() {
   return t;
 }
 
-function makeDecal() {
+function makeDecal(font) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 256;
   const g = c.getContext('2d');
   g.clearRect(0, 0, 1024, 256);
   g.fillStyle = '#15181d';
-  g.font = '600 176px "Barlow", "Helvetica Neue", Arial, sans-serif';
+  g.font = font || '600 176px "Barlow", "Helvetica Neue", Arial, sans-serif';
   g.textBaseline = 'middle';
   g.textAlign = 'center';
   if ('letterSpacing' in g) g.letterSpacing = '18px';

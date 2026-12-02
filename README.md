@@ -29,6 +29,15 @@ npm run build      # writes site/assets/js/app.js
 npm run dev        # live dev server at http://localhost:5173
 ```
 
+## Versions
+
+| Version | Where | Look |
+|---|---|---|
+| v1 | tag `v1.0` (on `main`) | Clean corporate layout: light sections, Barlow headings |
+| v2 | branch `v2` | Dark, type-led design with scroll-driven storytelling: pinned process sentence, word-by-word statement, sideways project gallery, scroll-reactive customer marquee. Archivo + IBM Plex Sans |
+
+Switch between them with `git checkout v1.0` / `git checkout v2`, then `npm run build`.
+
 ## Notes
 
 - **Contact form:** the site has no backend, so the form opens the visitor's email app with the enquiry addressed to `marketing@ventekautomation.com`. To collect submissions directly, point the form at a form service (Formspree, Netlify Forms, etc.) in `setupForm()` in `src/main.js`.
