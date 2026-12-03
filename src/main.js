@@ -1,10 +1,12 @@
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 import { createRobotScene } from './robot.js';
+import { createFixtureScene } from './fixture.js';
 import { PROJECTS, CLIENTS } from './data.js';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
 const root = document.documentElement;
@@ -34,10 +36,10 @@ let robot = null;
 safe('lenis', () => {
   if (reduced) return;
   lenis = new Lenis({
-    duration: 1.1,
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    lerp: 0.085,          // a touch softer than v2, and frame-rate independent
+    wheelMultiplier: 0.95,
     smoothWheel: true,
-    touchMultiplier: 1.5,
+    touchMultiplier: 1.4,
   });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
@@ -401,6 +403,119 @@ function setupMarquee() {
   });
 }
 
+/* ------------------------------------------------------------- v6: 3D fixture built by scroll */
+function setupFixture() {
+  const host = $('#fx-canvas');
+  const steps = $$('.fxstep');
+  if (!host || !steps.length) return;
+  const num = $('#fx-n');
+  const name = $('#fx-name');
+  const bar = $('#fx-bar');
+  let fx = null;
+  let progress = 0;
+
+  // which step is in view drives the label; the scene follows the continuous progress
+  steps.forEach((step, i) => ScrollTrigger.create({
+    trigger: step, start: 'top 58%', end: 'bottom 58%',
+    onToggle: (self) => {
+      if (!self.isActive) return;
+      steps.forEach((s) => s.classList.toggle('is-active', s === step));
+      num.textContent = String(i + 1).padStart(2, '0');
+      name.textContent = step.dataset.name;
+    },
+  }));
+  ScrollTrigger.create({
+    trigger: '#fx-steps', start: 'top 58%', end: 'bottom 70%',
+    onUpdate: (self) => {
+      progress = self.progress;
+      bar.style.transform = `scaleX(${progress})`;
+      if (fx) fx.setProgress(progress);
+    },
+  });
+
+  const gl2 = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+  if (!gl2) { host.closest('.fx').classList.add('no-webgl'); return; }
+  // built only when the section comes near, and paused whenever it is off screen
+  const near = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting || fx) return;
+    near.disconnect();
+    try {
+      fx = createFixtureScene(host, { reducedMotion: reduced });
+      fx.setProgress(progress);
+      new IntersectionObserver(([v]) => fx.setActive(v.isIntersecting), { threshold: 0 }).observe(host);
+    } catch (err) {
+      console.error('[ventek] fixture scene failed', err);
+      host.closest('.fx').classList.add('no-webgl');
+    }
+  }, { rootMargin: '120% 0px' });
+  near.observe(host);
+}
+
+/* ------------------------------------------------------------- v6: motion polish */
+// section headings rise line by line behind a mask (replaces the plain fade)
+function setupHeadings() {
+  if (reduced) return;
+  $$('h2.display-1, h2.display-2, .contact__title').forEach((el) => {
+    el.removeAttribute('data-reveal');
+    el.setAttribute('data-split', '');
+    SplitText.create(el, {
+      type: 'lines', mask: 'lines', linesClass: 'sl', autoSplit: true,
+      onSplit(self) {
+        el.classList.add('is-split');
+        return gsap.from(self.lines, {
+          yPercent: 108, duration: 1.15, ease: 'expo.out', stagger: 0.1,
+          scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+        });
+      },
+    });
+  });
+}
+
+function setupProgress() {
+  const bar = document.createElement('div');
+  bar.className = 'progress';
+  bar.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(bar);
+  gsap.to(bar, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } });
+}
+
+// the project cards lean very slightly with scroll speed, then settle
+function setupCardLean() {
+  if (reduced || !window.matchMedia('(min-width: 1024px)').matches) return;
+  const cards = $$('#projects-track .pcard');
+  if (!cards.length) return;
+  const skew = gsap.quickTo(cards, 'skewX', { duration: 0.6, ease: 'power3' });
+  ScrollTrigger.create({
+    trigger: '.projects', start: 'top bottom', end: 'bottom top',
+    onUpdate: (s) => skew(clamp(s.getVelocity() / -600, -3, 3)),
+    onLeave: () => skew(0), onLeaveBack: () => skew(0),
+  });
+}
+
+// dark page eases into the cream customers section instead of a hard edge
+function setupToneShift() {
+  if (reduced) return;
+  const clients = $('.clients');
+  if (!clients) return;
+  gsap.fromTo(clients, { backgroundColor: '#0c0e11' }, {
+    backgroundColor: '#f3efe6', ease: 'none',
+    scrollTrigger: { trigger: clients, start: 'top 90%', end: 'top 30%', scrub: true },
+  });
+}
+
+function setupMagnetic() {
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches || reduced) return;
+  $$('.pill--solid, .pill--dark, .nav__cta').forEach((b) => {
+    const xTo = gsap.quickTo(b, 'x', { duration: 0.5, ease: 'power3' });
+    const yTo = gsap.quickTo(b, 'y', { duration: 0.5, ease: 'power3' });
+    b.addEventListener('pointermove', (e) => {
+      const r = b.getBoundingClientRect();
+      xTo((e.clientX - r.left - r.width / 2) * 0.2); yTo((e.clientY - r.top - r.height / 2) * 0.3);
+    });
+    b.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
+  });
+}
+
 /* ------------------------------------------------------------- lightbox */
 function setupLightbox() {
   const lb = $('#lightbox');
@@ -533,9 +648,15 @@ async function boot() {
   // scroll systems: created top-to-bottom so pin spacing is measured in page order
   safe('statement', setupStatement);
   safe('seam', setupSeam);
+  safe('headings', setupHeadings);
   safe('process', setupProcess);
+  safe('fixture', setupFixture);
   safe('projects-scroll', setupProjects);
+  safe('card-lean', setupCardLean);
   safe('reveals', setupReveals);
+  safe('tone', setupToneShift);
+  safe('progress', setupProgress);
+  safe('magnetic', setupMagnetic);
   safe('counters', setupCounters);
   safe('industries', setupIndustries);
   safe('facility', setupFacility);

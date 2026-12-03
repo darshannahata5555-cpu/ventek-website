@@ -18,7 +18,8 @@ The only external request is Google Fonts.
 | Styling (colours, spacing, responsive rules) | `site/assets/css/style.css` (brand colours are the CSS variables at the top) |
 | Project portfolio (titles, customers, specs, images) | `src/data.js` → `PROJECTS` |
 | Customer logo wall | `src/data.js` → `CLIENTS` (images in `site/assets/img/clients/`) |
-| 3D welding cell | `src/robot.js` |
+| 3D welding cell (hero) | `src/robot.js` |
+| 3D fixture built by scroll ("Inside a fixture") | `src/fixture.js`: procedural, renders only when the scroll moves |
 | Scroll animations, menu, lightbox, form | `src/main.js` |
 
 After changing anything in `src/`, rebuild the bundle:
@@ -35,8 +36,10 @@ npm run dev        # live dev server at http://localhost:5173
 |---|---|---|
 | v1 | tag `v1.0` (on `main`) | Clean corporate layout: light sections, Barlow headings |
 | v2 | branch `v2` | Dark, type-led design with scroll-driven storytelling: pinned process sentence, word-by-word statement, sideways project gallery, scroll-reactive customer marquee. Archivo + IBM Plex Sans |
+| v3, v4, v5 | branches `v3`, `v4`, `v5` | Light corporate single page, its multi-page version, and an image-led version without 3D |
+| v6 | branch `v6` | v2 refined: a second, lightweight 3D scene (a welding fixture that builds itself in five steps as you scroll: blueprint, machining, assembly, part clamped, welded and scanned), line-by-line heading reveals, softer frame-rate independent smooth scrolling, scroll progress bar, project cards that lean with scroll speed, dark-to-cream tone shift before the customers section |
 
-Switch between them with `git checkout v1.0` / `git checkout v2`, then `npm run build`.
+Switch between them with `git checkout v1.0` / `git checkout v2` … `git checkout v6`, then `npm run build`.
 
 ## Notes
 
