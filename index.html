@@ -34,6 +34,9 @@
     .open svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s; }
     .card:hover .open svg { transform: translateX(3px); }
     footer { margin-top: 48px; font-size: 13px; color: #6a7684; }
+    .card--wide { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
+    .card--wide img { height: 100%; object-fit: cover; }
+    @media (max-width: 760px) { .card--wide { display: flex; } }
     @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } h1 { margin-top: 40px; } }
   </style>
 </head>
@@ -44,8 +47,8 @@
       <p>Website design versions · preview</p>
     </header>
 
-    <h1>Four versions of the Ventek website</h1>
-    <p class="lead">Each version is a complete, working site with the live 3D welding cell. Open one to browse it.</p>
+    <h1>Five versions of the Ventek website</h1>
+    <p class="lead">Each version is a complete, working site. Versions 1 to 4 feature a live 3D welding cell; version 5 is image-led. Open one to browse it.</p>
 
     <div class="grid">
       <a class="card" href="v1/">
@@ -82,6 +85,15 @@
           <h2>Light, multi-page</h2>
           <p>Version 3's design as separate Home, About, Solutions, Projects, Facility and Contact pages.</p>
           <span class="open">Open version 4 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></span>
+        </div>
+      </a>
+      <a class="card card--wide" href="v5/">
+        <img src="thumbs/v5.webp" alt="Version 5 home page" width="960" height="600" />
+        <div class="card__body">
+          <div class="card__top"><span class="badge"><i></i>Version 5</span><span class="type">Multi-page · 6 pages</span></div>
+          <h2>Image-led, animated</h2>
+          <p>Version 4 without the 3D model: a hero photo that opens to full width, headings revealed line by line, a pinned sideways solutions gallery, a sticky process image stack and parallax photo bands.</p>
+          <span class="open">Open version 5 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></span>
         </div>
       </a>
     </div>
