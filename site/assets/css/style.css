@@ -414,7 +414,7 @@ address { font-style: normal; }
   .steps { grid-column: 1 / -1; }
   .projects { grid-template-columns: 1fr 1fr; }
   .band__photo, .band__team { grid-column: 1 / -1; }
-  .capab__img { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+  .capab__img { grid-column: 1 / -1; aspect-ratio: 16 / 10; min-height: 0; }
   .equip { grid-column: 1 / -1; }
   .ind { grid-template-columns: 1fr 1fr; }
   .recog { grid-template-columns: 1fr; }

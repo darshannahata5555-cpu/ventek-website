@@ -35,7 +35,6 @@ npm run dev        # live dev server at http://localhost:5173
 |---|---|---|
 | v1 | tag `v1.0` (on `main`) | Clean corporate layout: light sections, Barlow headings |
 | v2 | branch `v2` | Dark, type-led design with scroll-driven storytelling: pinned process sentence, word-by-word statement, sideways project gallery, scroll-reactive customer marquee. Archivo + IBM Plex Sans |
-
 | v3 | branch `v3` | Light, corporate-industrial design: light 3D studio hero, 12-column grid with section labels aligned left and headings on columns 5–12, solutions accordion, process cards, project grid, navy plant band, full customer logo grid. Geist throughout |
 
 Switch between them with `git checkout v1.0` / `git checkout v2` / `git checkout v3`, then `npm run build`.
