@@ -37,6 +37,8 @@ const lerp = THREE.MathUtils.lerp;
 export function createRobotScene(container, options = {}) {
   const reducedMotion = !!options.reducedMotion;
   const BG = options.background ?? DEFAULT_BG;
+  // 'light' = studio look for light page themes: bright ambient, pale floor, darker grid
+  const light = options.theme === 'light';
   // optional page-supplied framing: (aspect) => { shiftX, shiftY, dist }
   const framing = typeof options.framing === 'function' ? options.framing : null;
   const isSmall = window.matchMedia('(max-width: 820px), (pointer: coarse)').matches;
@@ -55,7 +57,7 @@ export function createRobotScene(container, options = {}) {
   let dpr = 1;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = light ? 0.95 : 1.05;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.setClearColor(BG, 1);
@@ -68,16 +70,16 @@ export function createRobotScene(container, options = {}) {
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.5;
+  scene.environmentIntensity = light ? 0.9 : 0.5;
   pmrem.dispose();
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
   const camTarget = new THREE.Vector3(0.85, 0.92, 0);
 
   // ------------------------------------------------------------------ lights
-  scene.add(new THREE.HemisphereLight(0x9fb7d6, 0x0b0d12, 0.35));
+  scene.add(light ? new THREE.HemisphereLight(0xffffff, 0x9aa4b0, 1.0) : new THREE.HemisphereLight(0x9fb7d6, 0x0b0d12, 0.35));
 
-  const key = new THREE.DirectionalLight(0xfff1e0, 2.4);
+  const key = new THREE.DirectionalLight(0xfff4e8, light ? 2.6 : 2.4);
   key.position.set(3.2, 6.5, 4.2);
   key.target.position.set(0.8, 0.5, 0);
   key.castShadow = true;
@@ -92,7 +94,7 @@ export function createRobotScene(container, options = {}) {
   key.shadow.normalBias = 0.02;
   scene.add(key, key.target);
 
-  const rim = new THREE.DirectionalLight(0x6fa8ff, 2.2);
+  const rim = new THREE.DirectionalLight(light ? 0xdfe9ff : 0x6fa8ff, light ? 1.1 : 2.2);
   rim.position.set(-4, 3.5, -3.5);
   scene.add(rim);
 
@@ -145,14 +147,14 @@ export function createRobotScene(container, options = {}) {
 
   // ============================================================ ENVIRONMENT
   const floor = add(scene, new THREE.CircleGeometry(16, 96),
-    new THREE.MeshStandardMaterial({ color: 0x090c12, roughness: 0.62, metalness: 0.35 }), 0, 0, 0);
+    new THREE.MeshStandardMaterial(light ? { color: 0xe4e8ed, roughness: 0.92, metalness: 0 } : { color: 0x090c12, roughness: 0.62, metalness: 0.35 }), 0, 0, 0);
   floor.rotation.x = -Math.PI / 2;
   floor.castShadow = false;
 
   const gridMat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: { uColor: { value: new THREE.Color(0x3d6f96) }, uAccent: { value: new THREE.Color(BRAND_ORANGE) }, uTime: { value: 0 } },
+    uniforms: { uColor: { value: new THREE.Color(light ? 0x8296ab : 0x3d6f96) }, uAccent: { value: new THREE.Color(BRAND_ORANGE) }, uTime: { value: 0 } },
     vertexShader: /* glsl */`
       varying vec3 vPos;
       void main(){ vec4 w = modelMatrix * vec4(position,1.0); vPos = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
@@ -179,7 +181,7 @@ export function createRobotScene(container, options = {}) {
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.7, 0.715, 128), ringMat);
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.004; scene.add(ring);
   const ring2 = new THREE.Mesh(new THREE.RingGeometry(TT_R + 0.12, TT_R + 0.128, 128),
-    new THREE.MeshBasicMaterial({ color: 0x5b8db5, transparent: true, opacity: 0.5 }));
+    new THREE.MeshBasicMaterial({ color: light ? 0x1b4967 : 0x5b8db5, transparent: true, opacity: light ? 0.55 : 0.5 }));
   ring2.rotation.x = -Math.PI / 2; ring2.position.set(TT.x, 0.004, 0); scene.add(ring2);
   {
     const pts = [];
