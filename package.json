@@ -2,16 +2,15 @@
   "name": "ventek-website",
   "version": "1.0.0",
   "private": true,
-  "description": "Ventek Automation and Robotics: multi-page corporate website with a real-time 3D robotic welding cell",
+  "description": "Ventek Automation and Robotics: multi-page corporate website, image-led with scroll animation (v5)",
   "scripts": {
-    "build": "node tools/build-pages.mjs && esbuild app=src/main.js home=src/home.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --outdir=site/assets/js",
-    "dev": "node tools/build-pages.mjs && esbuild app=src/main.js home=src/home.js --bundle --format=iife --target=es2020 --sourcemap --outdir=site/assets/js --servedir=site --serve=5173",
+    "build": "node tools/build-pages.mjs && esbuild app=src/main.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --outdir=site/assets/js",
+    "dev": "node tools/build-pages.mjs && esbuild app=src/main.js --bundle --format=iife --target=es2020 --sourcemap --outdir=site/assets/js --servedir=site --serve=5173",
     "preview": "cd site && python3 -m http.server 8080"
   },
   "dependencies": {
     "gsap": "3.13.0",
-    "lenis": "1.1.20",
-    "three": "0.170.0"
+    "lenis": "1.1.20"
   },
   "devDependencies": {
     "esbuild": "0.24.0"

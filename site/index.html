@@ -84,41 +84,35 @@
       <a href="tel:+919011083837">+91 90110 83837</a>
     </div>
   </div>
-<div class="preloader" id="preloader" aria-hidden="true">
-    <div class="preloader__inner">
-      <img src="assets/img/brand/logo-navy.png" alt="" width="553" height="141" />
-      <div class="preloader__bar"><span id="preloader-bar"></span></div>
-    </div>
-  </div>
-
-  <main id="main">
+<main id="main">
     <!-- ================================================= HERO -->
-    <section class="hero" id="top">
-      <div class="hero__frame">
-        <div class="hero__canvas" id="hero-canvas"><div class="hero__fallback" aria-hidden="true"></div></div>
-        <div class="hero__shade" aria-hidden="true"></div>
-
-        <div class="container hero__inner">
-          <div class="hero__copy">
-            <p class="tag" data-hero><span class="tag__dot"></span>Robotic welding &amp; industrial automation</p>
-            <h1 class="hero__title" data-hero>Robotic welding &amp; automation lines, <span class="mute">built in&#8209;house in Pune.</span></h1>
-            <div class="hero__actions" data-hero>
-              <a href="contact.html" class="btn btn--dark">Discuss your project <span class="btn__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg></span></a>
-              <div class="trust">
-                <div class="trust__logos" aria-hidden="true">
-                  <span><img src="assets/img/clients/logo-11.webp" alt="" /></span>
-                  <span><img src="assets/img/clients/logo-07.webp" alt="" /></span>
-                  <span><img src="assets/img/clients/logo-32.webp" alt="" /></span>
-                </div>
-                <p>Trusted by 50+<br />manufacturers</p>
+    <section class="ihero" id="top">
+      <div class="container ihero__top">
+        <p class="tag" data-hero><span class="tag__dot"></span>Robotic welding &amp; industrial automation</p>
+        <h1 class="ihero__title" data-split>Robotic welding &amp; automation lines, <span class="mute">built in&#8209;house in Pune.</span></h1>
+        <div class="ihero__row">
+          <p class="ihero__lead" data-hero>Ventek Automation &amp; Robotics delivers robotic welding lines, material handling systems, special purpose machines and presses for automotive and industrial manufacturers, from our 40,000 sq. ft. plant in Pune, India.</p>
+          <div class="ihero__actions" data-hero>
+            <a href="contact.html" class="btn btn--dark">Discuss your project <span class="btn__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg></span></a>
+            <div class="trust">
+              <div class="trust__logos" aria-hidden="true">
+                <span><img src="assets/img/clients/logo-11.webp" alt="" /></span>
+                <span><img src="assets/img/clients/logo-07.webp" alt="" /></span>
+                <span><img src="assets/img/clients/logo-32.webp" alt="" /></span>
               </div>
+              <p>Trusted by 50+<br />manufacturers</p>
             </div>
           </div>
+        </div>
+      </div>
 
-          <div class="hero__foot" data-hero>
-            <p class="hero__lead">Ventek Automation &amp; Robotics delivers robotic welding lines, material handling systems, special purpose machines and presses for automotive and industrial manufacturers, from our 40,000 sq. ft. plant in Pune, India.</p>
-            <p class="hero__hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4" /></svg>Live 3D welding cell. Drag to rotate.</p>
-          </div>
+      <div class="ihero__media" id="hero-media">
+        <div class="ihero__img"><img src="assets/img/v5/hero.webp" alt="Two orange welding robots working on a chassis sub-assembly held in a fixture" width="1920" height="1080" fetchpriority="high" decoding="async" /></div>
+        <div class="container ihero__over">
+          <ul class="ihero__chips" data-hero>
+            <li>Robotic welding</li><li>Material handling</li><li>SPMs &amp; presses</li><li>Fixtures &amp; gauges</li>
+          </ul>
+          <p class="ihero__scroll" aria-hidden="true"><span></span>Scroll</p>
         </div>
       </div>
     </section>
@@ -134,11 +128,11 @@
     <!-- ================================================= ABOUT (short) -->
     <section class="section">
       <div class="container">
-        <header class="head" data-reveal>
-          <p class="tag"><span class="tag__dot"></span>About us</p>
+        <header class="head">
+          <p class="tag" data-reveal><span class="tag__dot"></span>About us</p>
           <div>
-            <h2 class="statement">Ventek designs and builds automation that helps manufacturers <span class="mute">raise productivity, reduce cost and run more efficient operations.</span></h2>
-            <a href="about.html" class="link head__link">More about Ventek <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
+            <h2 class="statement" data-words>Ventek designs and builds automation that helps manufacturers raise productivity, reduce cost and run more efficient operations.</h2>
+            <a href="about.html" class="link head__link" data-reveal>More about Ventek <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
           </div>
         </header>
 
@@ -151,86 +145,151 @@
       </div>
     </section>
 
-    <!-- ================================================= SOLUTIONS (overview) -->
-    <section class="section section--soft">
+    <!-- ================================================= SOLUTIONS: pinned horizontal gallery -->
+    <section class="hscroll section--soft" id="solutions">
+      <div class="hscroll__pin">
+        <div class="container">
+          <header class="head head--row">
+            <p class="tag" data-reveal><span class="tag__dot"></span>Our solutions</p>
+            <div>
+              <h2 class="h2" data-split>Seven capability areas, from a single welding fixture to a complete robotic line.</h2>
+              <div class="hscroll__meta" data-reveal>
+                <a href="solutions.html" class="link">All solutions <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
+                <div class="hscroll__progress" aria-hidden="true"><span class="hscroll__count"><b id="hs-n">01</b> / 07</span><span class="hscroll__bar"><i id="hs-bar"></i></span></div>
+              </div>
+            </div>
+          </header>
+        </div>
+        <div class="hscroll__viewport">
+          <div class="hscroll__track" id="hs-track">
+            <a class="hcard" href="solutions.html#sol-1">
+              <div class="hcard__img"><img src="assets/img/solutions/robotic-welding.webp" alt="Robotic MIG welding line" width="1400" height="1000" decoding="async" /></div>
+              <div class="hcard__body"><p class="hcard__n">01</p><h3>Robotic welding automation</h3><p>BIW, MIG, TIG and spot welding lines and cells.</p></div>
+            </a>
+            <a class="hcard" href="solutions.html#sol-2">
+              <div class="hcard__img"><img src="assets/img/solutions/material-handling.webp" alt="Material handling line layout" width="1400" height="1000" decoding="async" /></div>
+              <div class="hcard__body"><p class="hcard__n">02</p><h3>Material handling systems</h3><p>Conveyors, gantries, shuttles and machine tending.</p></div>
+            </a>
+            <a class="hcard" href="solutions.html#sol-3">
+              <div class="hcard__img"><img src="assets/img/solutions/spm-presses.webp" alt="Clinching presses with HMI panels" width="1400" height="1000" decoding="async" /></div>
+              <div class="hcard__body"><p class="hcard__n">03</p><h3>Special purpose machines &amp; presses</h3><p>Presses up to 50 T, leak testers and assembly SPMs.</p></div>
+            </a>
+            <a class="hcard" href="solutions.html#sol-4">
+              <div class="hcard__img"><img src="assets/img/solutions/fixtures-gauges.webp" alt="Welding fixture and inspection gauge" width="1400" height="1000" decoding="async" /></div>
+              <div class="hcard__body"><p class="hcard__n">04</p><h3>Fixtures, gauges &amp; inspection</h3><p>Welding fixtures and PLC-based inspection gauges.</p></div>
+            </a>
+            <a class="hcard" href="solutions.html#sol-5">
+              <div class="hcard__img"><img src="assets/img/solutions/traceability.webp" alt="Recliner angle checking SPM with HMI" width="1400" height="1000" decoding="async" /></div>
+              <div class="hcard__body"><p class="hcard__n">05</p><h3>Data traceability &amp; IoT</h3><p>Part-level data, barcodes and process monitoring.</p></div>
+            </a>
+            <a class="hcard" href="solutions.html#sol-6">
+              <div class="hcard__img"><img src="assets/img/solutions/workstations.webp" alt="Aluminium extrusion work station and FIFO racks" width="1400" height="1000" decoding="async" /></div>
+              <div class="hcard__body"><p class="hcard__n">06</p><h3>Work stations &amp; FIFO racks</h3><p>Assembly stations and FIFO storage, fabricated or modular.</p></div>
+            </a>
+            <a class="hcard" href="solutions.html#sol-7">
+              <div class="hcard__img"><img src="assets/img/solutions/green-environment.webp" alt="Fume extraction and dust collection equipment" width="1400" height="1000" decoding="async" /></div>
+              <div class="hcard__body"><p class="hcard__n">07</p><h3>Green environment systems</h3><p>Fume extraction, oil mist and dust collection.</p></div>
+            </a>
+            <a class="hcard hcard--cta" href="contact.html">
+              <div>
+                <p class="hcard__n">Not sure where to start?</p>
+                <h3>Talk to an engineer about your part, volumes and cycle time.</h3>
+              </div>
+              <span class="btn btn--light-ico">Contact us <span class="btn__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg></span></span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================= PROCESS: sticky image stack -->
+    <section class="section">
       <div class="container">
-        <header class="head" data-reveal>
-          <p class="tag"><span class="tag__dot"></span>Our solutions</p>
+        <header class="head">
+          <p class="tag" data-reveal><span class="tag__dot"></span>How we work</p>
           <div>
-            <h2 class="h2">Seven capability areas, from a single welding fixture to a complete robotic line.</h2>
-            <a href="solutions.html" class="link head__link">All solutions <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
+            <h2 class="h2" data-split>Our process, from first layout to handover.</h2>
+            <p class="head__sub" data-reveal>Every stage stays in-house, so one team is responsible for quality and delivery.</p>
           </div>
         </header>
 
-        <div class="scards" data-stagger>
-          <a class="scard" href="solutions.html#sol-1">
-            <div class="scard__img"><img src="assets/img/solutions/robotic-welding.webp" alt="Robotic MIG welding line" width="1400" height="1000" loading="lazy" decoding="async" /></div>
-            <p class="scard__n">01</p><h3>Robotic welding automation</h3><p>BIW, MIG, TIG and spot welding lines and cells.</p>
-          </a>
-          <a class="scard" href="solutions.html#sol-2">
-            <div class="scard__img"><img src="assets/img/solutions/material-handling.webp" alt="Material handling line layout" width="1400" height="1000" loading="lazy" decoding="async" /></div>
-            <p class="scard__n">02</p><h3>Material handling systems</h3><p>Conveyors, gantries, shuttles and machine tending.</p>
-          </a>
-          <a class="scard" href="solutions.html#sol-3">
-            <div class="scard__img"><img src="assets/img/solutions/spm-presses.webp" alt="Clinching presses with HMI panels" width="1400" height="1000" loading="lazy" decoding="async" /></div>
-            <p class="scard__n">03</p><h3>Special purpose machines &amp; presses</h3><p>Presses up to 50 T, leak testers and assembly SPMs.</p>
-          </a>
-          <a class="scard" href="solutions.html#sol-4">
-            <div class="scard__img"><img src="assets/img/solutions/fixtures-gauges.webp" alt="Welding fixture and inspection gauge" width="1400" height="1000" loading="lazy" decoding="async" /></div>
-            <p class="scard__n">04</p><h3>Fixtures, gauges &amp; inspection</h3><p>Welding fixtures and PLC-based inspection gauges.</p>
-          </a>
-          <a class="scard" href="solutions.html#sol-5">
-            <div class="scard__img"><img src="assets/img/solutions/traceability.webp" alt="Recliner angle checking SPM with HMI" width="1400" height="1000" loading="lazy" decoding="async" /></div>
-            <p class="scard__n">05</p><h3>Data traceability &amp; IoT</h3><p>Part-level data, barcodes and process monitoring.</p>
-          </a>
-          <a class="scard" href="solutions.html#sol-6">
-            <div class="scard__img"><img src="assets/img/solutions/workstations.webp" alt="Aluminium extrusion work station and FIFO racks" width="1400" height="1000" loading="lazy" decoding="async" /></div>
-            <p class="scard__n">06</p><h3>Work stations &amp; FIFO racks</h3><p>Assembly stations and FIFO storage, fabricated or modular.</p>
-          </a>
-          <a class="scard" href="solutions.html#sol-7">
-            <div class="scard__img"><img src="assets/img/solutions/green-environment.webp" alt="Fume extraction and dust collection installations" width="1400" height="1000" loading="lazy" decoding="async" /></div>
-            <p class="scard__n">07</p><h3>Green environment systems</h3><p>Fume extraction, oil mist and dust collection.</p>
-          </a>
-          <a class="scard scard--cta" href="contact.html">
-            <div>
-              <p class="scard__n">Not sure where to start?</p>
-              <h3>Talk to an engineer about your part, volumes and cycle time.</h3>
+        <div class="stack" id="stack">
+          <div class="stack__media" aria-hidden="true">
+            <div class="stack__frame">
+              <img class="is-active" src="assets/img/v5/step-design.webp" alt="" width="1600" height="1200" loading="lazy" decoding="async" />
+              <img src="assets/img/v5/step-machining.webp" alt="" width="1600" height="1200" loading="lazy" decoding="async" />
+              <img src="assets/img/v5/step-assembly.webp" alt="" width="1600" height="1200" loading="lazy" decoding="async" />
+              <img src="assets/img/generated/torch.webp" alt="" width="1120" height="1400" loading="lazy" decoding="async" />
+              <img src="assets/img/v5/step-commission.webp" alt="" width="1600" height="1200" loading="lazy" decoding="async" />
             </div>
-            <span class="btn btn--light-ico">Contact us <span class="btn__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg></span></span>
-          </a>
+            <div class="stack__dots"><i class="is-active"></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <ol class="stack__steps">
+            <li class="sstep is-active"><p class="sstep__n">Step 01</p><h3>Design</h3><p>Concept, 3D layout, mechanical and electrical design by our in-house design team.</p>
+              <img class="sstep__img" src="assets/img/v5/step-design.webp" alt="Engineering desk with a 3D fixture model on screen" width="1600" height="1200" loading="lazy" decoding="async" /></li>
+            <li class="sstep"><p class="sstep__n">Step 02</p><h3>Manufacturing</h3><p>Machining and fabrication on our own CNC, VMC, milling, grinding and welding equipment.</p>
+              <img class="sstep__img" src="assets/img/v5/step-machining.webp" alt="CNC machining a steel fixture block" width="1600" height="1200" loading="lazy" decoding="async" /></li>
+            <li class="sstep"><p class="sstep__n">Step 03</p><h3>Assembly</h3><p>Mechanical assembly, field wiring and integration of robots, controls and tooling.</p>
+              <img class="sstep__img" src="assets/img/v5/step-assembly.webp" alt="Welding fixture being assembled on a workbench" width="1600" height="1200" loading="lazy" decoding="async" /></li>
+            <li class="sstep"><p class="sstep__n">Step 04</p><h3>Trials</h3><p>PLC and robot programming, process trials and inspection with a portable CMM.</p>
+              <img class="sstep__img" src="assets/img/generated/torch.webp" alt="Robot arm MIG welding a steel bracket held in a fixture" width="1120" height="1400" loading="lazy" decoding="async" /></li>
+            <li class="sstep"><p class="sstep__n">Step 05</p><h3>Installation &amp; commissioning</h3><p>On-site installation, commissioning and handover by our commissioning team.</p>
+              <img class="sstep__img" src="assets/img/v5/step-commission.webp" alt="Enclosed robotic welding cell with a green stack light" width="1600" height="1200" loading="lazy" decoding="async" /></li>
+          </ol>
         </div>
+      </div>
+    </section>
+
+    <!-- ================================================= INDUSTRIES: rows with hover preview -->
+    <section class="section section--soft">
+      <div class="container">
+        <header class="head">
+          <p class="tag" data-reveal><span class="tag__dot"></span>Industries</p>
+          <div>
+            <h2 class="h2" data-split>Automation for automotive, electric mobility and wider industry.</h2>
+          </div>
+        </header>
+        <ul class="irows" id="irows">
+          <li class="irow" data-preview="assets/img/v5/ind-automotive.webp"><span class="irow__n">01</span><h3 class="irow__name">Automotive</h3><p class="irow__desc">BIW, chassis, axles, seating and exhaust systems</p><img class="irow__thumb" src="assets/img/v5/ind-automotive.webp" alt="" width="1600" height="1200" loading="lazy" decoding="async" /></li>
+          <li class="irow" data-preview="assets/img/v5/ind-emobility.webp"><span class="irow__n">02</span><h3 class="irow__name">Electric mobility</h3><p class="irow__desc">Two- and three-wheeler frames and cabins</p><img class="irow__thumb" src="assets/img/v5/ind-emobility.webp" alt="" width="1600" height="1200" loading="lazy" decoding="async" /></li>
+          <li class="irow" data-preview="assets/img/v5/ind-solar.webp"><span class="irow__n">03</span><h3 class="irow__name">Solar</h3><p class="irow__desc">Mounting structure welding lines</p><img class="irow__thumb" src="assets/img/v5/ind-solar.webp" alt="" width="1600" height="1200" loading="lazy" decoding="async" /></li>
+          <li class="irow" data-preview="assets/img/v5/ind-agriculture.webp"><span class="irow__n">04</span><h3 class="irow__name">Agriculture</h3><p class="irow__desc">Welding, assembly and handling automation</p><img class="irow__thumb" src="assets/img/v5/ind-agriculture.webp" alt="" width="1600" height="1200" loading="lazy" decoding="async" /></li>
+          <li class="irow" data-preview="assets/img/v5/ind-oilgas.webp"><span class="irow__n">05</span><h3 class="irow__name">Oil &amp; gas</h3><p class="irow__desc">Special purpose machines and testing</p><img class="irow__thumb" src="assets/img/v5/ind-oilgas.webp" alt="" width="1600" height="1200" loading="lazy" decoding="async" /></li>
+          <li class="irow" data-preview="assets/img/v5/ind-appliances.webp"><span class="irow__n">06</span><h3 class="irow__name">Appliances</h3><p class="irow__desc">Home appliances and furniture: assembly, welding and handling</p><img class="irow__thumb" src="assets/img/v5/ind-appliances.webp" alt="" width="1600" height="1200" loading="lazy" decoding="async" /></li>
+        </ul>
+        <div class="ipreview" id="ipreview" aria-hidden="true"><div class="ipreview__inner"></div></div>
       </div>
     </section>
 
     <!-- ================================================= FEATURED PROJECTS -->
     <section class="section">
       <div class="container">
-        <header class="head" data-reveal>
-          <p class="tag"><span class="tag__dot"></span>Projects</p>
+        <header class="head">
+          <p class="tag" data-reveal><span class="tag__dot"></span>Projects</p>
           <div>
-            <h2 class="h2">Welding lines, robotic cells and machines delivered for OEMs and tier-one suppliers.</h2>
-            <a href="projects.html" class="link head__link">All 16 projects <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
+            <h2 class="h2" data-split>Welding lines, robotic cells and machines delivered for OEMs and tier-one suppliers.</h2>
+            <a href="projects.html" class="link head__link" data-reveal>All 16 projects <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
           </div>
         </header>
-        <div class="projects" id="featured-projects" data-limit="3"></div>
+        <div class="projects projects--reveal" id="featured-projects" data-limit="3"></div>
       </div>
     </section>
 
-    <!-- ================================================= PLANT BAND -->
-    <section class="band">
-      <div class="band__bg" aria-hidden="true"></div>
-      <div class="container band__inner">
-        <header class="head head--light" data-reveal>
-          <p class="tag tag--light"><span class="tag__dot"></span>Plant &amp; facility</p>
+    <!-- ================================================= PLANT BAND: full-bleed parallax image -->
+    <section class="pband">
+      <div class="pband__img" aria-hidden="true"><img src="assets/img/v5/line.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async" data-parallax="14" /></div>
+      <div class="container pband__inner">
+        <header class="head head--light">
+          <p class="tag tag--light" data-reveal><span class="tag__dot"></span>Plant &amp; facility</p>
           <div>
-            <h2 class="h2">Design, machining, fabrication, assembly and trials under one roof, so one team owns quality and delivery.</h2>
-            <a href="facility.html" class="link link--light head__link">Inside our plant <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
+            <h2 class="h2" data-split>Design, machining, fabrication, assembly and trials under one roof, so one team owns quality and delivery.</h2>
+            <a href="facility.html" class="link link--light head__link" data-reveal>Inside our plant <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
           </div>
         </header>
         <div class="band__stats" data-stagger>
-          <div class="bstat"><p class="bstat__label">Team</p><p class="bstat__num">184</p><p class="bstat__text">Engineers, technicians and specialists on our own payroll.</p></div>
-          <div class="bstat"><p class="bstat__label">Plant area</p><p class="bstat__num">40,000 <small>sq. ft.</small></p><p class="bstat__text">Dedicated areas for every department.</p></div>
-          <div class="bstat"><p class="bstat__label">Solution areas</p><p class="bstat__num">7</p><p class="bstat__text">From welding automation to green environment systems.</p></div>
+          <div class="bstat"><p class="bstat__label">Team</p><p class="bstat__num"><span data-count="184">184</span></p><p class="bstat__text">Engineers, technicians and specialists on our own payroll.</p></div>
+          <div class="bstat"><p class="bstat__label">Plant area</p><p class="bstat__num"><span data-count="40000">40,000</span> <small>sq. ft.</small></p><p class="bstat__text">Dedicated areas for every department.</p></div>
+          <div class="bstat"><p class="bstat__label">Solution areas</p><p class="bstat__num"><span data-count="7">7</span></p><p class="bstat__text">From welding automation to green environment systems.</p></div>
         </div>
       </div>
     </section>
@@ -238,7 +297,7 @@
     <section class="section section--tight">
       <div class="container">
         <div class="cta" data-reveal>
-          <div class="cta__bg" aria-hidden="true"></div>
+          <div class="cta__bg" aria-hidden="true"><img src="assets/img/v5/sparks.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async" data-parallax="12" /></div>
           <div class="cta__text">
             <h2 class="h2">Planning a new line or upgrading an existing one?</h2>
             <p>Send us your part drawings, production volumes and cycle-time targets. Our engineering team will get back to you.</p>
@@ -299,7 +358,6 @@
     </div>
   </div>
 
-  <script src="assets/js/home.js" defer></script>
   <script src="assets/js/app.js" defer></script>
 </body>
 </html>

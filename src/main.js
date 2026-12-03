@@ -1,8 +1,9 @@
-// Site-wide script for every page. Each feature runs only if its markup is on the page.
+// Site-wide script for every page (v5: image-led, no WebGL). Each feature runs only if its markup is on the page.
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PROJECTS, CLIENTS } from './data.js';
+import * as M from './motion.js';
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -13,7 +14,6 @@ const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 const ICON_ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
 // project tag -> filter group on the projects page
@@ -26,21 +26,14 @@ const CATEGORY = (tag) => {
 
 root.classList.add('js');
 if (reduced) root.classList.add('no-anim');
-const isHome = !!$('#hero-canvas');
-if (isHome) {
-  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  window.scrollTo(0, 0);
-  document.body.classList.add('is-loading');
-}
 
 // Safety net: if anything below throws, never leave content hidden.
-const safety = setTimeout(() => root.classList.add('no-anim'), 20000);
+const safety = setTimeout(() => root.classList.add('no-anim'), 12000);
 function safe(name, fn) {
   try { return fn(); } catch (err) { console.error(`[ventek] ${name} failed`, err); root.classList.add('no-anim'); return undefined; }
 }
 
 let lenis = null;
-let robot = null;
 
 /* ------------------------------------------------------------- smooth scroll */
 safe('lenis', () => {
@@ -49,7 +42,6 @@ safe('lenis', () => {
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
-  if (isHome) lenis.stop();
 });
 
 const navOffset = () => {
@@ -192,65 +184,7 @@ function setupJumpBar() {
   });
 }
 
-/* ------------------------------------------------------------- home: 3D hero */
-async function setupRobot() {
-  const host = $('#hero-canvas');
-  const create = window.VentekRobot;
-  const gl2 = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
-  if (!gl2 || typeof create !== 'function') { root.classList.add('no-webgl'); return null; }
-  try { await Promise.race([document.fonts.load('600 176px "Geist"'), wait(2000)]); } catch { /* fallback font is fine */ }
-  try {
-    robot = create(host, {
-      reducedMotion: reduced,
-      theme: 'light',
-      background: 0xeaeef2,
-      decalFont: '600 176px "Geist", "Helvetica Neue", Arial, sans-serif',
-      framing: (a) => (a >= 1.15
-        ? { shiftX: a > 1.6 ? 0.2 : 0.17, shiftY: 0.03, dist: 8.4 * clamp(1.75 / a, 0.95, 1.3) }
-        : { shiftX: 0.03, shiftY: 0.2, dist: 7.2 * clamp(1.25 / a, 1.1, 2.05) }),
-    });
-  } catch (err) {
-    console.error('[ventek] WebGL scene failed', err);
-    root.classList.add('no-webgl');
-    return null;
-  }
-  const io = new IntersectionObserver(([entry]) => robot.setActive(entry.isIntersecting), { threshold: 0 });
-  io.observe($('.hero'));
-  return robot;
-}
-
-function heroIntro() {
-  const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-  if (isHome) tl.fromTo('#hero-canvas', { opacity: 0 }, { opacity: 1, duration: 1.4, ease: 'power2.out' }, 0);
-  tl.fromTo('[data-hero]', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: 0.09 }, 0.15);
-  return tl;
-}
-
-function setupHeroScroll() {
-  if (!isHome) return;
-  const st = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
-  ScrollTrigger.create({ ...st, onUpdate: (s) => robot && robot.setScroll(s.progress) });
-  if (reduced) return;
-  gsap.to('.hero__inner', { y: -40, opacity: 0, ease: 'none', scrollTrigger: { ...st, end: '60% top' } });
-}
-
-/* ------------------------------------------------------------- scroll reveals */
-function setupReveals() {
-  if (reduced) return;
-  $$('[data-reveal]').forEach((el) => {
-    gsap.fromTo(el, { y: 24, opacity: 0 }, {
-      y: 0, opacity: 1, duration: 0.9, ease: 'power3.out',
-      scrollTrigger: { trigger: el, start: 'top 92%', once: true },
-    });
-  });
-  $$('[data-stagger]').forEach((el) => {
-    gsap.fromTo(el.children, { y: 24, opacity: 0 }, {
-      y: 0, opacity: 1, duration: 0.8, ease: 'power3.out', stagger: 0.07,
-      scrollTrigger: { trigger: el, start: 'top 92%', once: true },
-    });
-  });
-}
-
+/* ------------------------------------------------------------- counters, bars */
 function setupCounters() {
   const fmt = (n) => Math.round(n).toLocaleString('en-US');
   $$('[data-count]').forEach((el) => {
@@ -383,6 +317,22 @@ function setupForm() {
   });
 }
 
+/* ------------------------------------------------------------- scroll reveals */
+function setupReveals() {
+  $$('[data-reveal]').forEach((el) => {
+    gsap.fromTo(el, { y: 24, opacity: 0 }, {
+      y: 0, opacity: 1, duration: 0.9, ease: 'power3.out',
+      scrollTrigger: { trigger: el, start: 'top 92%', once: true },
+    });
+  });
+  $$('[data-stagger]').forEach((el) => {
+    gsap.fromTo(el.children, { y: 32, opacity: 0 }, {
+      y: 0, opacity: 1, duration: 0.9, ease: 'power3.out', stagger: 0.08,
+      scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+    });
+  });
+}
+
 /* ------------------------------------------------------------- boot */
 async function boot() {
   const yearEl = $('#year');
@@ -394,45 +344,43 @@ async function boot() {
   safe('nav', setupNav);
   safe('lightbox', setupLightbox);
   safe('form', setupForm);
-
-  if (!reduced) gsap.set('[data-hero]', { opacity: 0 });
-
-  if (isHome) {
-    if (!reduced) gsap.set('#hero-canvas', { opacity: 0 });
-    const bar = $('#preloader-bar');
-    const prog = { v: 0 };
-    const paint = () => { if (bar) bar.style.transform = `scaleX(${prog.v / 100})`; };
-    const crawl = gsap.to(prog, { v: 86, duration: 2, ease: 'power2.out', onUpdate: paint });
-    const robotReady = setupRobot().then((r) => (r ? Promise.race([r.firstFrame, wait(4000)]) : null));
-    await Promise.race([Promise.all([robotReady, document.fonts.ready, wait(400)]), wait(6000)]);
-    crawl.kill();
-    await new Promise((res) => gsap.to(prog, { v: 100, duration: 0.3, ease: 'power2.inOut', onUpdate: paint, onComplete: res }));
-  }
-
-  safe('reveals', setupReveals);
   safe('counters', setupCounters);
   safe('bars', setupBars);
   safe('jump', setupJumpBar);
 
-  const pre = $('#preloader');
-  const intro = reduced ? null : heroIntro().pause().eventCallback('onComplete', () => safe('hero-scroll', setupHeroScroll));
-  if (reduced) {
-    if (pre) pre.remove();
-    safe('hero-scroll', setupHeroScroll);
-  } else if (pre) {
-    gsap.to(pre, { opacity: 0, duration: 0.45, ease: 'power1.out', onStart: () => setTimeout(() => intro.play(), 100), onComplete: () => pre.remove() });
-  } else {
-    intro.play();
+  if (!reduced) {
+    gsap.set('[data-hero]', { opacity: 0 });
+    // headings are split into lines; wait briefly for Geist so lines break where they will stay
+    await Promise.race([document.fonts.ready, wait(1200)]);
+    safe('edge', M.trackContainerEdge);
+    const heads = safe('split', M.splitHeadings) || [];
+    const heroImg = safe('hero-image', M.heroImage);
+    const banner = safe('banner', M.bannerIntro);
+    safe('words', M.wordFill);
+    safe('reveals', setupReveals);
+    safe('images', M.imageReveals);
+    safe('parallax', M.parallax);
+    safe('cards', M.cardReveals);
+    safe('gallery', M.horizontalGallery);
+    safe('stack', M.processStack);
+    safe('industries', M.industryRows);
+    safe('magnetic', M.magneticButtons);
+    safe('progress', M.setupProgress);
+
+    // intro: headline lines, then the supporting copy, with the photo rising in underneath
+    const tl = gsap.timeline({ delay: 0.1 });
+    heads.forEach((t) => tl.add(t.paused(false), 0));
+    M.introPlayed();
+    if (heroImg) tl.add(heroImg.paused(false), 0.25);
+    if (banner) tl.add(banner.paused(false), 0.3);
+    tl.fromTo('[data-hero]', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: 'power3.out', stagger: 0.08 }, 0.2);
   }
-  document.body.classList.remove('is-loading');
-  lenis && lenis.start();
   root.classList.add('anim-ready');
   clearTimeout(safety);
 
   ScrollTrigger.refresh();
   scrollToHashOnLoad();
   window.addEventListener('load', () => ScrollTrigger.refresh());
-  document.fonts.ready.then(() => ScrollTrigger.refresh());
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
