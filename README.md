@@ -48,3 +48,4 @@ v3 uses two illustrative images generated for the site (`site/assets/img/generat
 - **Domain:** the canonical URL and Open Graph tags in `index.html` assume `https://ventek.in/`.
 - **Accessibility and performance:** respects `prefers-reduced-motion`, renders the 3D scene only while the hero is visible, lowers resolution automatically on slow devices, and falls back to a static image if WebGL 2 isn't available.
 - All content, figures, project details and imagery come from the Ventek 2026 company deck and the existing ventek.in site.
+- **Images:** project, solution and equipment images are AI-assisted re-renders of Ventek's own photos and CAD views (same equipment and layout, cleaner presentation), made with Codex. The team photo, certificates and all logos are the originals.
