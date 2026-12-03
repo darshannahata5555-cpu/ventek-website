@@ -4,7 +4,7 @@
   "private": true,
   "description": "Ventek Automation and Robotics: multi-page corporate website, image-led with scroll animation (v5)",
   "scripts": {
-    "build": "node tools/build-pages.mjs && esbuild app=src/main.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --outdir=site/assets/js",
+    "build": "esbuild app=src/main.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --outdir=site/assets/js && node tools/build-pages.mjs",
     "dev": "node tools/build-pages.mjs && esbuild app=src/main.js --bundle --format=iife --target=es2020 --sourcemap --outdir=site/assets/js --servedir=site --serve=5173",
     "preview": "cd site && python3 -m http.server 8080"
   },

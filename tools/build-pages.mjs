@@ -8,18 +8,22 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import crypto from 'node:crypto';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(root, 'pages');
 const OUT = path.join(root, 'site');
 const read = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
+// cache-busting: asset URLs carry a short hash of the file, so browsers fetch new versions after a deploy
+const hash = (f) => { try { return crypto.createHash('sha1').update(fs.readFileSync(path.join(OUT, f))).digest('hex').slice(0, 8); } catch { return '0'; } };
+const assetVersions = { cssv: hash('assets/css/style.css'), jsv: hash('assets/js/app.js') };
 
 const files = fs.readdirSync(SRC).filter((f) => f.endsWith('.html') && !f.startsWith('_'));
 for (const file of files) {
   const raw = read(file);
   const m = raw.match(/^<!--\s*(\{[\s\S]*?\})\s*-->\s*\n?/);
   if (!m) throw new Error(`${file}: missing metadata comment`);
-  const meta = { path: file === 'index.html' ? '' : file, scripts: '', ...JSON.parse(m[1]) };
+  const meta = { path: file === 'index.html' ? '' : file, scripts: '', ...assetVersions, ...JSON.parse(m[1]) };
   meta.fullTitle = meta.page === 'home' ? meta.title : `${meta.title} | Ventek Automation and Robotics`;
   meta.scripts = (meta.js || []).map((s) => `  <script src="assets/js/${s}.js" defer></script>\n`).join('');
 

@@ -691,7 +691,8 @@ address { font-style: normal; }
 .cta__bg img { position: absolute; top: 0; right: 20%; width: 62%; height: 100%; object-fit: cover; object-position: 70% 55%;
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%, #000 72%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0%, #000 45%, #000 72%, transparent 100%); }
 .cta__bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--navy-deep) 32%, rgba(13,38,56,.25) 60%, rgba(13,38,56,.7) 85%); }
-.pband + .section--tight { padding-top: var(--section); }
+/* after the plant band the CTA sits centred in its white section: equal space above and below */
+.pband + .section--tight { padding-top: var(--section); padding-bottom: var(--section); }
 
 @media (max-width: 1023px) {
   .ihero__lead, .ihero__actions { grid-column: 1 / -1; justify-self: start; }
