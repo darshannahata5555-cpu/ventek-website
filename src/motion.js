@@ -213,7 +213,7 @@ export function processStack() {
   });
 }
 
-/* ------------------------------------------------------------- industries: rows + cursor preview */
+/* ------------------------------------------------------------- industries: rows draw in */
 export function industryRows() {
   const list = $('#irows');
   if (!list) return;
@@ -223,26 +223,6 @@ export function industryRows() {
     scrollTrigger: { trigger: list, start: 'top 85%', once: true },
   });
 
-  const preview = $('#ipreview');
-  const inner = $('.ipreview__inner', preview);
-  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  // one <img> per industry, crossfaded, so switching rows never waits on a load
-  inner.innerHTML = rows.map((r) => `<img src="${r.dataset.preview}" alt="" decoding="async" />`).join('');
-  const pics = $$('img', inner);
-  const xTo = gsap.quickTo(preview, 'x', { duration: 0.55, ease: 'power3' });
-  const yTo = gsap.quickTo(preview, 'y', { duration: 0.55, ease: 'power3' });
-  const rTo = gsap.quickTo(preview, 'rotation', { duration: 0.8, ease: 'power3' });
-  let lastX = 0;
-  list.addEventListener('pointermove', (e) => {
-    const box = preview.offsetParent.getBoundingClientRect();
-    xTo(e.clientX - box.left); yTo(e.clientY - box.top);
-    rTo(gsap.utils.clamp(-6, 6, (e.clientX - lastX) * 0.4)); lastX = e.clientX;
-  });
-  rows.forEach((r, i) => r.addEventListener('pointerenter', () => {
-    pics.forEach((p, k) => p.classList.toggle('is-active', k === i));
-    preview.classList.add('is-on');
-  }));
-  list.addEventListener('pointerleave', () => { preview.classList.remove('is-on'); rTo(0); });
 }
 
 /* ------------------------------------------------------------- buttons: slight magnetic pull */
