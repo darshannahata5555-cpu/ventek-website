@@ -87,11 +87,13 @@ function buildClients() {
   const row = (hidden) => marks.map((c) => `<img src="${esc(c.src)}" alt="${hidden ? '' : esc(c.alt)}"${hidden ? ' aria-hidden="true"' : ''} loading="lazy" decoding="async" />`).join('');
   strip.innerHTML = row(false) + (reduced ? '' : row(true));
 
-  // full customer grid, padded with empty cells so every breakpoint (6/4/3 columns) ends on a full row
-  const grid = $('#logo-grid');
-  const cells = CLIENTS.map((c) => `<div class="logo-cell"><img src="${esc(c.src)}" alt="${esc(c.alt)}" loading="lazy" decoding="async" /></div>`);
-  while (cells.length % 12) cells.push('<div class="logo-cell" aria-hidden="true"></div>');
-  grid.innerHTML = cells.join('');
+  // customers section: three rows drifting in alternating directions, each doubled for a seamless loop
+  const rows = [CLIENTS.slice(0, 18), CLIENTS.slice(18, 35), CLIENTS.slice(35)];
+  const durs = [78, 70, 74];
+  $('#clients-marquee').innerHTML = rows.map((list, r) => {
+    const tiles = (hidden) => list.map((c) => `<div class="logo-tile"${hidden ? ' aria-hidden="true"' : ''}><img src="${esc(c.src)}" alt="${hidden ? '' : esc(c.alt)}" loading="lazy" decoding="async" /></div>`).join('');
+    return `<div class="marquee__row${r % 2 ? ' marquee__row--rev' : ''}" style="--dur:${durs[r]}s">${tiles(false)}${reduced ? '' : tiles(true)}</div>`;
+  }).join('');
 }
 
 /* ------------------------------------------------------------- solutions accordion */
@@ -127,7 +129,7 @@ function setupNav() {
   });
 
   const links = $$('[data-nav]');
-  ['about', 'solutions', 'projects', 'facility', 'clients'].forEach((id) => {
+  ['about', 'solutions', 'projects', 'facility', 'clients', 'contact'].forEach((id) => {
     const sec = document.getElementById(id);
     if (!sec) return;
     ScrollTrigger.create({
@@ -182,13 +184,11 @@ async function setupRobot() {
   const host = $('#hero-canvas');
   const gl2 = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
   if (!gl2) { root.classList.add('no-webgl'); return null; }
-  try { await Promise.race([document.fonts.load('600 176px "Geist"'), wait(2000)]); } catch { /* fallback font is fine */ }
   try {
     robot = createRobotScene(host, {
       reducedMotion: reduced,
       theme: 'light',
       background: 0xeaeef2,
-      decalFont: '600 176px "Geist", "Helvetica Neue", Arial, sans-serif',
       // copy sits on the left (desktop) / top (portrait), so the cell is framed right / lower
       framing: (a) => (a >= 1.15
         ? { shiftX: a > 1.6 ? 0.2 : 0.17, shiftY: 0.03, dist: 8.4 * clamp(1.75 / a, 0.95, 1.3) }

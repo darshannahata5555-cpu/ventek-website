@@ -61,20 +61,20 @@
   <!-- ================================================= HEADER -->
   <header class="nav" id="nav">
     <div class="container nav__inner">
-      <a href="#top" class="nav__logo" aria-label="Ventek Automation and Robotics: home">
-        <img src="assets/img/brand/logo-navy.png" alt="Ventek" width="553" height="141" />
-      </a>
+      <button class="nav__burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+        <span></span><span></span>
+      </button>
       <nav class="nav__links" aria-label="Primary">
         <a href="#about" data-nav="about">About</a>
         <a href="#solutions" data-nav="solutions">Solutions</a>
         <a href="#projects" data-nav="projects">Projects</a>
         <a href="#facility" data-nav="facility">Facility</a>
         <a href="#clients" data-nav="clients">Customers</a>
+        <a href="#contact" data-nav="contact">Contact</a>
       </nav>
-      <a href="#contact" class="btn btn--dark btn--sm nav__cta">Contact us <span class="btn__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg></span></a>
-      <button class="nav__burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
-        <span></span><span></span>
-      </button>
+      <a href="#top" class="nav__logo" aria-label="Ventek Automation and Robotics: home">
+        <img src="assets/img/brand/logo-navy.png" alt="Ventek" width="553" height="141" />
+      </a>
     </div>
   </header>
 
@@ -180,7 +180,7 @@
         <header class="head" data-reveal>
           <p class="tag"><span class="tag__dot"></span>Our solutions</p>
           <div>
-            <h2 class="h2">Seven capability areas, from a single welding fixture to a complete robotic line.</h2>
+            <h2 class="h2">Six capability areas, from a single welding fixture to a complete robotic line.</h2>
           </div>
         </header>
 
@@ -226,16 +226,8 @@
             </div>
           </article>
           <article class="acc__item" id="sol-6">
-            <button class="acc__head" aria-expanded="false" aria-controls="acc-6"><span class="acc__n">06.</span><span class="acc__title">Work stations &amp; FIFO racks</span></button>
+            <button class="acc__head" aria-expanded="false" aria-controls="acc-6"><span class="acc__n">06.</span><span class="acc__title">Green environment systems</span></button>
             <div class="acc__body" id="acc-6">
-              <div class="acc__img"><img src="assets/img/solutions/workstations.webp" alt="Aluminium extrusion work station and modular FIFO racks" width="1400" height="1000" loading="lazy" decoding="async" /></div>
-              <p>Assembly work stations and FIFO storage, supplied from design through installation and commissioning.</p>
-              <ul class="acc__list"><li>M.S. fabricated work stations</li><li>Aluminium extrusion work stations</li><li>Single-line process flow</li><li>Poka-yoke &amp; tool integration</li><li>M.S. &amp; modular FIFO racks</li></ul>
-            </div>
-          </article>
-          <article class="acc__item" id="sol-7">
-            <button class="acc__head" aria-expanded="false" aria-controls="acc-7"><span class="acc__n">07.</span><span class="acc__title">Green environment systems</span></button>
-            <div class="acc__body" id="acc-7">
               <div class="acc__img"><img src="assets/img/solutions/green-environment.webp" alt="Fume extractor, oil mist collector, cartridge dust collector and dry scrubber installations" width="1400" height="1000" loading="lazy" decoding="async" /></div>
               <p>Air quality and extraction systems for welding, machining and cutting operations.</p>
               <ul class="acc__list"><li>Plant air quality improvement</li><li>Weld line fume extraction</li><li>Oil mist collectors</li><li>Dust collectors for plasma &amp; laser</li><li>Centralised fume extraction</li><li>Overhead duct systems</li></ul>
@@ -310,7 +302,7 @@
         <div class="band__stats" data-stagger>
           <div class="bstat"><p class="bstat__label">Team</p><p class="bstat__num">184</p><p class="bstat__text">Engineers, technicians and specialists on our own payroll.</p></div>
           <div class="bstat"><p class="bstat__label">Plant area</p><p class="bstat__num">40,000 <small>sq. ft.</small></p><p class="bstat__text">Design, machining, fabrication, assembly and trials.</p></div>
-          <div class="bstat"><p class="bstat__label">Solution areas</p><p class="bstat__num">7</p><p class="bstat__text">From welding automation to green environment systems.</p></div>
+          <div class="bstat"><p class="bstat__label">Solution areas</p><p class="bstat__num">6</p><p class="bstat__text">From welding automation to green environment systems.</p></div>
         </div>
 
         <div class="band__grid">
@@ -418,8 +410,8 @@
             <h2 class="h2">More than 50 manufacturers work with Ventek, from global automotive groups and tier-one suppliers to electric mobility companies.</h2>
           </div>
         </header>
-        <div class="logos" id="logo-grid"></div>
       </div>
+      <div class="marquee" id="clients-marquee" role="group" aria-label="Customer logos"></div>
     </section>
 
     <!-- ================================================= CTA + CONTACT -->
@@ -484,7 +476,6 @@
                 <option>Special purpose machines &amp; presses</option>
                 <option>Fixtures, gauges &amp; inspection</option>
                 <option>Data traceability &amp; IoT</option>
-                <option>Work stations &amp; FIFO racks</option>
                 <option>Green environment systems</option>
                 <option>Other / general enquiry</option>
               </select>
@@ -512,7 +503,7 @@
         </div>
         <div class="footer__col">
           <h4>Solutions</h4>
-          <a href="#sol-1">Robotic welding</a><a href="#sol-2">Material handling</a><a href="#sol-3">SPMs &amp; presses</a><a href="#sol-4">Fixtures &amp; gauges</a><a href="#sol-5">Traceability &amp; IoT</a><a href="#sol-7">Green environment</a>
+          <a href="#sol-1">Robotic welding</a><a href="#sol-2">Material handling</a><a href="#sol-3">SPMs &amp; presses</a><a href="#sol-4">Fixtures &amp; gauges</a><a href="#sol-5">Traceability &amp; IoT</a><a href="#sol-6">Green environment</a>
         </div>
         <div class="footer__col">
           <h4>Contact</h4>

@@ -1,7 +1,7 @@
 /**
  * Ventek — procedural 6-axis robotic welding cell (Three.js).
- * The robot is driven by an analytic inverse-kinematics solver so the torch
- * genuinely follows weld seams on the part, depositing a glowing bead.
+ * The robot is driven by an analytic inverse-kinematics solver. It keeps one arm
+ * posture and torch angle throughout: weld the seam, clear, index the table, repeat.
  */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -29,8 +29,6 @@ const FIX_OFF = 0.4;  // fixture offset from turntable centre
 const PLATE_TOP = 0.05; // part plate top (fixture local)
 const RIB_X = 0.1, RIB_T = 0.022, RIB_H = 0.11, SEAM_Z = 0.23;
 
-const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 const clamp = THREE.MathUtils.clamp;
 const lerp = THREE.MathUtils.lerp;
 
@@ -224,15 +222,6 @@ export function createRobotScene(container, options = {}) {
   const j2 = new THREE.Group(); j2.position.set(A1, H0 - J1_Y, 0); j1.add(j2);
   add(j2, cylZ(0.2, 0.34, 64), M.orange);
   add(j2, armLink(L1, 0.17, 0.13, 0.24), M.orange);
-  // brand decal on the upper arm
-  const decal = makeDecal(options.decalFont);
-  decal.position.set(0, L1 * 0.47, 0.1512);
-  decal.rotation.z = Math.PI / 2;
-  j2.add(decal);
-  const decalBack = decal.clone();
-  decalBack.position.z = -0.1512; decalBack.rotation.set(0, Math.PI, -Math.PI / 2);
-  j2.add(decalBack);
-
   // J3 — elbow + forearm housing
   const j3 = new THREE.Group(); j3.position.set(0, L1, 0); j2.add(j3);
   add(j3, cylZ(0.165, 0.32, 64), M.orange);
@@ -325,7 +314,6 @@ export function createRobotScene(container, options = {}) {
   fixtures[1].group.position.set(FIX_OFF, 0.03, 0);
   fixtures[1].group.rotation.y = Math.PI;
   turntable.add(fixtures[0].group, fixtures[1].group);
-  let front = 0;
 
   function makeFixture() {
     const g = new THREE.Group();
@@ -369,13 +357,8 @@ export function createRobotScene(container, options = {}) {
     return { group: g, beads, heat, births: new Float32Array(MAXB), MAXB };
   }
 
-  // Seam definitions in fixture-local coordinates
-  const SEAMS = [
-    { x: -RIB_X - RIB_T / 2, side: -1, z0: -SEAM_Z, z1: SEAM_Z },
-    { x: -RIB_X + RIB_T / 2, side: 1, z0: SEAM_Z, z1: -SEAM_Z },
-    { x: RIB_X - RIB_T / 2, side: -1, z0: -SEAM_Z, z1: SEAM_Z },
-    { x: RIB_X + RIB_T / 2, side: 1, z0: SEAM_Z, z1: -SEAM_Z },
-  ];
+  // The one seam the robot welds (fixture-local): inner side of the rib nearest the robot.
+  const SEAM = { x: -RIB_X + RIB_T / 2, side: 1, z0: SEAM_Z, z1: -SEAM_Z };
   const WORK_TILT = 0.62; // ~35° work angle into the fillet
 
   // ================================================================ EFFECTS
@@ -473,124 +456,84 @@ export function createRobotScene(container, options = {}) {
     j1.rotation.y = joint.t1; j2.rotation.z = joint.t2; j3.rotation.z = joint.t3; j5.rotation.z = joint.t5;
   }
 
-  // ============================================================== SEQUENCER
-  const tool = { p: new THREE.Vector3(0.9, 1.35, 0.25), tilt: 0.25 };
-  const HOME = { p: new THREE.Vector3(0.92, 1.34, 0.3), tilt: 0.28 };
-  const status = { arc: false, seam: 0, cycle: 1, phase: 'Initialising' };
-  const tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3();
-  let queue = [], step = null, stepT = 0, clock = 0;
+  // ============================================================== WORK CYCLE
+  const BEAD_STEP = 0.0032;
+  // The torch angle never changes, so the arm keeps the same posture through the whole cycle.
+  const tool = { p: new THREE.Vector3(), tilt: -SEAM.side * WORK_TILT };
+  // Waiting point, clear of the divider wall and fixtures while the table turns
+  const CLEAR = new THREE.Vector3(0.92, 1.06, 0);
+  const status = { arc: false };
+  const tmpV = new THREE.Vector3();
+  const from = new THREE.Vector3(), to = new THREE.Vector3();
+  let clock = 0, phase = 0, phaseT = 0, front = 0, tableFrom = 0;
 
-  const seamPoint = (seam, z, lift = 0) => {
-    // tool target: slightly back from the fillet corner, along the bisector
-    tmpV.set(seam.x + seam.side * 0.008, PLATE_TOP + 0.009 + lift, z);
-    return fixtures[front].group.localToWorld(tmpV.clone());
-  };
-  const tiltFor = (seam) => (seam.side < 0 ? WORK_TILT : -WORK_TILT);
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  // tool target: slightly back from the fillet corner, along the bisector
+  const seamPoint = (out, z, lift = 0) =>
+    fixtures[front].group.localToWorld(out.set(SEAM.x + SEAM.side * 0.008, PLATE_TOP + 0.009 + lift, z));
+  const travel = (k) => tool.p.lerpVectors(from, to, ease(k));
 
-  function moveStep(getTo, dur, arcH = 0, phase = 'Positioning') {
-    let from, to;
-    return {
-      dur, start() { from = { p: tool.p.clone(), tilt: tool.tilt }; to = getTo(); status.phase = phase; },
+  const PHASES = [
+    { // weld the full seam
+      dur: 5.5,
+      start() { status.arc = true; },
       update(k) {
-        const e = ease(k);
-        tool.p.lerpVectors(from.p, to.p, e);
-        tool.p.y += Math.sin(Math.PI * e) * arcH;
-        tool.tilt = lerp(from.tilt, to.tilt, e);
+        const z = lerp(SEAM.z0, SEAM.z1, k);
+        seamPoint(tool.p, z);
+        tool.p.x += Math.sin(clock * 38) * 0.0016; // weave
+        const f = fixtures[front];
+        const n = Math.min(Math.floor((SEAM.z0 - z) / BEAD_STEP) + 1, f.MAXB);
+        while (f.beads.count < n) depositBead(f);
       },
-    };
-  }
-  function weldStep(seamIdx, dur) {
-    const seam = SEAMS[seamIdx];
-    const fx = () => fixtures[front];
-    let lastZ;
-    return {
-      dur,
-      start() { status.arc = true; status.seam = seamIdx + 1; status.phase = 'Welding'; lastZ = null; },
-      update(k) {
-        const z = lerp(seam.z0, seam.z1, k);
-        const weave = Math.sin(clock * 38) * 0.0016;
-        tool.p.copy(seamPoint(seam, z));
-        tool.p.x += weave;
-        tool.tilt = tiltFor(seam);
-        // deposit bead
-        const f = fx();
-        if (lastZ === null) lastZ = z - Math.sign(seam.z1 - seam.z0) * 0.004;
-        while (Math.abs(z - lastZ) >= 0.0032 && f.beads.count < f.MAXB) {
-          lastZ += Math.sign(seam.z1 - seam.z0) * 0.0032;
-          depositBead(f, seam, lastZ);
-        }
+      end() { status.arc = false; clearBeads(fixtures[1 - front]); }, // rear part has been swapped for a new one
+    },
+    { dur: 0.5, start() { from.copy(tool.p); seamPoint(to, SEAM.z1, 0.18); }, update: travel }, // lift out
+    { dur: 0.9, start() { from.copy(tool.p); to.copy(CLEAR); }, update: travel },               // pull back
+    { // turn the table: finished part out, next part in
+      dur: 2.4,
+      start() { tableFrom = turntable.rotation.y; },
+      update(k) { turntable.rotation.y = tableFrom + Math.PI * ease(k); },
+      end() {
+        turntable.rotation.y %= Math.PI * 2;
+        turntable.updateMatrixWorld(true);
+        front = 1 - front;
       },
-      end() { status.arc = false; },
-    };
+    },
+    { dur: 0.9, start() { from.copy(tool.p); seamPoint(to, SEAM.z0, 0.18); }, update: travel }, // approach
+    { dur: 0.5, start() { from.copy(tool.p); seamPoint(to, SEAM.z0); }, update: travel },       // lower
+  ];
+
+  function updateCycle(dt) {
+    phaseT += dt;
+    const p = PHASES[phase];
+    const k = Math.min(phaseT / p.dur, 1);
+    p.update(k);
+    if (k >= 1) {
+      if (p.end) p.end();
+      phase = (phase + 1) % PHASES.length;
+      phaseT = 0;
+      PHASES[phase].start();
+    }
   }
+
   const beadM = new THREE.Matrix4(), beadQ = new THREE.Quaternion(), beadS = new THREE.Vector3();
-  function depositBead(f, seam, z) {
+  function depositBead(f) {
     const i = f.beads.count;
-    const w = 0.9 + Math.random() * 0.25;
-    beadS.set(w, 0.95, 1.5);
-    tmpV2.set(seam.x + seam.side * 0.0045, PLATE_TOP + 0.0045, z);
-    beadM.compose(tmpV2, beadQ, beadS);
-    f.beads.setMatrixAt(i, beadM);
+    beadS.set(0.9 + Math.random() * 0.25, 0.95, 1.5);
+    tmpV.set(SEAM.x + SEAM.side * 0.0045, PLATE_TOP + 0.0045, SEAM.z0 - i * BEAD_STEP);
+    f.beads.setMatrixAt(i, beadM.compose(tmpV, beadQ, beadS));
     f.births[i] = clock;
-    f.heat.array[i] = 1;
     f.beads.count = i + 1;
     f.beads.instanceMatrix.needsUpdate = true;
   }
+  function clearBeads(f) { f.beads.count = 0; }
   function updateBeadHeat() {
     for (const f of fixtures) {
-      let dirty = false;
-      for (let i = Math.max(0, f.beads.count - 420); i < f.beads.count; i++) {
+      for (let i = 0; i < f.beads.count; i++) {
         const age = clock - f.births[i];
-        const h = age < 4 ? Math.exp(-age / 0.55) : 0;
-        if (f.heat.array[i] !== h) { f.heat.array[i] = h; dirty = true; }
+        f.heat.array[i] = age < 4 ? Math.exp(-age / 0.55) : 0;
       }
-      if (dirty) f.heat.needsUpdate = true;
-    }
-  }
-  function indexStep(dur) {
-    let from;
-    return {
-      dur,
-      start() { from = turntable.rotation.y; status.phase = 'Indexing positioner'; },
-      update(k) { turntable.rotation.y = from + Math.PI * ease(k); },
-      end() { front = 1 - front; status.cycle += 1; },
-    };
-  }
-  const waitStep = (dur, phase) => ({ dur, start() { if (phase) status.phase = phase; }, update() {} });
-  const resetRearStep = () => ({
-    dur: 0, start() { const r = fixtures[1 - front]; r.beads.count = 0; r.heat.array.fill(0); r.heat.needsUpdate = true; }, update() {},
-  });
-
-  function buildCycle() {
-    const q = [];
-    SEAMS.forEach((s, i) => {
-      q.push(moveStep(() => ({ p: seamPoint(s, s.z0, 0.16), tilt: tiltFor(s) }), i === 0 ? 1.25 : 0.95, i === 0 ? 0.1 : 0.04, 'Approach'));
-      q.push(moveStep(() => ({ p: seamPoint(s, s.z0), tilt: tiltFor(s) }), 0.5, 0, 'Arc start'));
-      q.push(weldStep(i, 2.9));
-      q.push(moveStep(() => ({ p: seamPoint(s, s.z1, 0.16), tilt: tiltFor(s) }), 0.45, 0, 'Retract'));
-      if (i === 1) q.push(resetRearStep());
-    });
-    q.push(moveStep(() => ({ p: HOME.p.clone(), tilt: HOME.tilt }), 1.1, 0.05, 'Home'));
-    q.push(indexStep(2.4));
-    q.push(waitStep(0.35, 'Ready'));
-    return q;
-  }
-
-  function updateSequencer(dt) {
-    let guard = 0;
-    while (guard++ < 4) {
-      if (!step) {
-        if (!queue.length) queue = buildCycle();
-        step = queue.shift();
-        step.start && step.start();
-        stepT = 0;
-      }
-      if (step.dur === 0) { step.update(1, dt); step.end && step.end(); step = null; continue; }
-      stepT += dt;
-      const k = Math.min(stepT / step.dur, 1);
-      step.update(k, dt);
-      if (k >= 1) { step.end && step.end(); step = null; dt = 0; continue; }
-      break;
+      f.heat.needsUpdate = true;
     }
   }
 
@@ -686,7 +629,7 @@ export function createRobotScene(container, options = {}) {
     dt = clamp(dt, 0, 1 / 30); // rAF timestamps can precede `last`; never step backwards
     clock += dt;
 
-    updateSequencer(dt);
+    updateCycle(dt);
     solveIK(tool.p, tool.tilt);
     robot.updateMatrixWorld(true);
     tcpMarker.getWorldPosition(tcpWorld);
@@ -732,10 +675,9 @@ export function createRobotScene(container, options = {}) {
       }
     }
   }
-  // world matrices must exist before the sequencer converts fixture-local seams to world space
+  // world matrices must exist before seam positions are converted to world space
   scene.updateMatrixWorld(true);
-  // warm-up so the first visible frame is mid-motion rather than at rest
-  for (let i = 0; i < 40; i++) { clock += 1 / 60; updateSequencer(1 / 60); }
+  PHASES[0].start();
   raf = requestAnimationFrame(frame);
 
   function onVisibility() { if (document.hidden) last = performance.now(); }
@@ -753,7 +695,7 @@ export function createRobotScene(container, options = {}) {
         j3: THREE.MathUtils.radToDeg(joint.t3),
         j5: THREE.MathUtils.radToDeg(joint.t5),
         tcp: { x: tcpWorld.x * 1000, y: tcpWorld.y * 1000, z: tcpWorld.z * 1000 },
-        arc: status.arc, seam: status.seam, cycle: status.cycle, phase: status.phase,
+        arc: status.arc,
       };
     },
     dispose() {
@@ -782,26 +724,4 @@ function makeGlowTexture() {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
-}
-
-function makeDecal(font) {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 256;
-  const g = c.getContext('2d');
-  g.clearRect(0, 0, 1024, 256);
-  g.fillStyle = '#15181d';
-  g.font = font || '600 176px "Barlow", "Helvetica Neue", Arial, sans-serif';
-  g.textBaseline = 'middle';
-  g.textAlign = 'center';
-  if ('letterSpacing' in g) g.letterSpacing = '18px';
-  g.fillText('VENTEK', 512, 136);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  const m = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.58, 0.145),
-    new THREE.MeshStandardMaterial({
-      map: t, transparent: true, roughness: 0.4, metalness: 0.1, polygonOffset: true, polygonOffsetFactor: -2,
-    }),
-  );
-  return m;
 }
