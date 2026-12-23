@@ -2,6 +2,7 @@ import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createRobotScene } from './robot.js';
+import { createFixtureScene } from './fixture.js';
 import { PROJECTS, CLIENTS } from './data.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -103,6 +104,7 @@ function openSolution(item) {
     it.classList.toggle('is-open', on);
     $('.acc__head', it).setAttribute('aria-expanded', String(on));
   });
+  ScrollTrigger.refresh(); // on small screens the page height changes, which would offset the 3D fixture's steps
 }
 function setupAccordion() {
   $$('.acc__item').forEach((it) => {
@@ -257,6 +259,53 @@ function setupBars() {
   ScrollTrigger.create({ trigger: bars, start: 'top 85%', once: true, onEnter: () => bars.classList.add('is-in') });
 }
 
+/* ------------------------------------------------------------- 3D fixture built by scroll */
+function setupFixture() {
+  const host = $('#fx-canvas');
+  const steps = $$('.fxstep');
+  if (!host || !steps.length) return;
+  let fx = null;
+  let progress = 0;
+
+  // the pinned frame's scroll distance is split evenly between the steps; the model follows the same progress
+  ScrollTrigger.create({
+    trigger: '.fx', start: 'top top', end: 'bottom bottom',
+    onUpdate: (self) => {
+      progress = self.progress;
+      const at = Math.min(steps.length - 1, Math.floor(progress * steps.length));
+      steps.forEach((s, i) => {
+        s.classList.toggle('is-active', i === at);
+        s.classList.toggle('is-done', i < at);
+        s.style.setProperty('--p', clamp(progress * steps.length - i, 0, 1).toFixed(3));
+      });
+      if (fx) fx.setProgress(progress);
+    },
+  });
+
+  const gl2 = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+  if (!gl2) { host.closest('.fx').classList.add('no-webgl'); return; }
+  // built only when the section comes near, and paused whenever it is off screen
+  const near = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting || fx) return;
+    near.disconnect();
+    try {
+      fx = createFixtureScene(host, {
+        reducedMotion: reduced,
+        // where the model sits inside the frame: right of the text on desktop, between text and steps on phones
+        area: (w, h) => (window.innerWidth >= 1024
+          ? { x: w * 0.44, y: h * 0.06, w: w * 0.54, h: h * 0.88 }
+          : { x: 0, y: h * 0.32, w, h: h * 0.48 }),
+      });
+      fx.setProgress(progress);
+      new IntersectionObserver(([v]) => fx.setActive(v.isIntersecting), { threshold: 0 }).observe(host);
+    } catch (err) {
+      console.error('[ventek] fixture scene failed', err);
+      host.closest('.fx').classList.add('no-webgl');
+    }
+  }, { rootMargin: '120% 0px' });
+  near.observe(host);
+}
+
 /* ------------------------------------------------------------- lightbox */
 function setupLightbox() {
   const lb = $('#lightbox');
@@ -389,6 +438,7 @@ async function boot() {
   safe('reveals', setupReveals);
   safe('counters', setupCounters);
   safe('bars', setupBars);
+  safe('fixture', setupFixture);
 
   const pre = $('#preloader');
   const intro = reduced ? null : heroIntro().pause().eventCallback('onComplete', () => safe('hero-scroll', setupHeroScroll));
