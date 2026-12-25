@@ -37,6 +37,7 @@ npm run dev        # live dev server at http://localhost:5173
 | v2 | branch `v2` | Dark, type-led design with scroll-driven storytelling: pinned process sentence, word-by-word statement, sideways project gallery, scroll-reactive customer marquee. Archivo + IBM Plex Sans |
 | v3 | branch `v3` | Light, corporate-industrial design: light 3D studio hero, 12-column grid with section labels aligned left and headings on columns 5–12, solutions accordion, process cards, project grid, navy plant band, full customer logo grid. Geist throughout |
 | v8 | branch `v8` | v3 with the client's reviewed content (December 2026): new headline and About text, updated team and plant figures, customer names removed from projects |
+| v9 | branch `v9` | v8 with the hero welding robot rebuilt in realistic proportions (slimmer base and arms, larger wrist and torch, robot sized to the table) |
 
 Switch between them with `git checkout v1.0` / `git checkout v2` / `git checkout v3`, then `npm run build`.
 

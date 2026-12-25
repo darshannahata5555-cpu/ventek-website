@@ -22,8 +22,12 @@ const J4_X = 0.34;          // forearm roll joint position along forearm
 const J6_X = 0.12;          // flange offset from wrist centre
 const NECK = THREE.MathUtils.degToRad(38); // torch neck bend
 
+// ---- Overall proportions ----------------------------------------------------
+const ROBOT_SCALE = 0.84;   // robot size against the table and the parts it welds
+const TORCH_SCALE = 1.3;    // torch size against the arm
+
 // ---- Cell layout -------------------------------------------------------------
-const TT = new THREE.Vector3(1.62, 0.7, 0); // turntable centre
+const TT = new THREE.Vector3(1.44, 0.58, 0); // turntable centre
 const TT_R = 0.62;
 const FIX_OFF = 0.4;  // fixture offset from turntable centre
 const PLATE_TOP = 0.05; // part plate top (fixture local)
@@ -72,7 +76,7 @@ export function createRobotScene(container, options = {}) {
   pmrem.dispose();
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
-  const camTarget = new THREE.Vector3(0.85, 0.92, 0);
+  const camTarget = new THREE.Vector3(0.8, 0.8, 0);
 
   // ------------------------------------------------------------------ lights
   scene.add(light ? new THREE.HemisphereLight(0xffffff, 0x9aa4b0, 1.0) : new THREE.HemisphereLight(0x9fb7d6, 0x0b0d12, 0.35));
@@ -176,14 +180,14 @@ export function createRobotScene(container, options = {}) {
 
   // orange ring around the robot base + cell corner markers
   const ringMat = new THREE.MeshBasicMaterial({ color: BRAND_ORANGE, transparent: true, opacity: 0.85, toneMapped: false });
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.7, 0.715, 128), ringMat);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.512, 128), ringMat);
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.004; scene.add(ring);
   const ring2 = new THREE.Mesh(new THREE.RingGeometry(TT_R + 0.12, TT_R + 0.128, 128),
     new THREE.MeshBasicMaterial({ color: light ? 0x1b4967 : 0x5b8db5, transparent: true, opacity: light ? 0.55 : 0.5 }));
   ring2.rotation.x = -Math.PI / 2; ring2.position.set(TT.x, 0.004, 0); scene.add(ring2);
   {
     const pts = [];
-    const x0 = -1.05, x1 = 2.75, z0 = -1.55, z1 = 1.55, l = 0.32;
+    const x0 = -0.8, x1 = 2.35, z0 = -1.2, z1 = 1.2, l = 0.32;
     for (const [cx, cz, sx, sz] of [[x0, z0, 1, 1], [x1, z0, -1, 1], [x0, z1, 1, -1], [x1, z1, -1, -1]]) {
       pts.push(cx, 0.005, cz, cx + sx * l, 0.005, cz, cx, 0.005, cz, cx, 0.005, cz + sz * l);
     }
@@ -194,71 +198,71 @@ export function createRobotScene(container, options = {}) {
 
   // ================================================================== ROBOT
   const robot = new THREE.Group();
+  robot.scale.setScalar(ROBOT_SCALE);
   scene.add(robot);
 
   // Base
-  add(robot, rbox(0.95, 0.06, 0.95, 0.02), M.graphite, 0, 0.03, 0);
-  for (const [x, z] of [[0.4, 0.4], [-0.4, 0.4], [0.4, -0.4], [-0.4, -0.4]]) {
-    add(robot, new THREE.CylinderGeometry(0.022, 0.022, 0.03, 16), M.steel, x, 0.075, z);
+  add(robot, rbox(0.7, 0.05, 0.7, 0.02), M.graphite, 0, 0.025, 0);
+  for (const [x, z] of [[0.29, 0.29], [-0.29, 0.29], [0.29, -0.29], [-0.29, -0.29]]) {
+    add(robot, new THREE.CylinderGeometry(0.018, 0.018, 0.024, 16), M.steel, x, 0.062, z);
   }
-  add(robot, new THREE.CylinderGeometry(0.29, 0.31, 0.26, 64), M.graphite, 0, 0.19, 0);
-  add(robot, new THREE.CylinderGeometry(0.335, 0.335, 0.03, 64), M.steel, 0, 0.335, 0);
+  add(robot, new THREE.CylinderGeometry(0.215, 0.25, 0.28, 64), M.graphite, 0, 0.19, 0);
+  add(robot, new THREE.CylinderGeometry(0.245, 0.245, 0.025, 64), M.steel, 0, 0.338, 0);
 
   // J1 — rotating turret
   const j1 = new THREE.Group(); j1.position.y = J1_Y; robot.add(j1);
-  add(j1, new THREE.CylinderGeometry(0.31, 0.33, 0.2, 64), M.orange, 0, 0.1, 0);
-  add(j1, rbox(0.44, 0.22, 0.36, 0.06), M.orange, 0.08, 0.3, 0);
+  add(j1, new THREE.CylinderGeometry(0.225, 0.24, 0.18, 64), M.orange, 0, 0.09, 0);
+  add(j1, rbox(0.36, 0.24, 0.28, 0.06), M.orange, 0.06, 0.27, 0);
   for (const s of [1, -1]) {
-    add(j1, rbox(0.42, 0.44, 0.08, 0.03), M.orange, 0.12, 0.42, s * 0.215);
-    add(j1, cylZ(0.21, 0.08, 64), M.orange, A1, H0 - J1_Y, s * 0.215);
+    add(j1, rbox(0.29, 0.42, 0.06, 0.025), M.orange, 0.12, 0.41, s * 0.16);
+    add(j1, cylZ(0.15, 0.06, 64), M.orange, A1, H0 - J1_Y, s * 0.16);
   }
-  add(j1, cylZ(0.14, 0.14), M.graphite, A1, H0 - J1_Y, 0.32);          // J2 motor
-  add(j1, cylZ(0.15, 0.012), M.steel, A1, H0 - J1_Y, 0.256);
-  add(j1, cylZ(0.05, 0.03), M.steel, A1, H0 - J1_Y, 0.4);
-  add(j1, rbox(0.2, 0.26, 0.3, 0.04), M.graphite, -0.3, 0.3, 0);         // J1 motor / balancer
-  add(j1, new THREE.CylinderGeometry(0.07, 0.07, 0.16, 32), M.graphite, -0.05, 0.42, -0.22);
+  add(j1, cylZ(0.1, 0.1), M.graphite, A1, H0 - J1_Y, 0.24);           // J2 motor
+  add(j1, cylZ(0.108, 0.01), M.steel, A1, H0 - J1_Y, 0.193);
+  add(j1, cylZ(0.034, 0.02), M.steel, A1, H0 - J1_Y, 0.295);
+  add(j1, rbox(0.14, 0.2, 0.19, 0.03), M.graphite, -0.2, 0.27, 0);      // J1 motor
 
   // J2 — shoulder
   const j2 = new THREE.Group(); j2.position.set(A1, H0 - J1_Y, 0); j1.add(j2);
-  add(j2, cylZ(0.2, 0.34, 64), M.orange);
-  add(j2, armLink(L1, 0.17, 0.13, 0.24), M.orange);
+  add(j2, cylZ(0.145, 0.25, 64), M.orange);
+  add(j2, armLink(L1, 0.115, 0.092, 0.13, 0.025), M.orange);
   // J3 — elbow + forearm housing
   const j3 = new THREE.Group(); j3.position.set(0, L1, 0); j2.add(j3);
-  add(j3, cylZ(0.165, 0.32, 64), M.orange);
-  add(j3, cylZ(0.11, 0.1), M.graphite, 0, 0, 0.2);
-  add(j3, cylZ(0.115, 0.01), M.steel, 0, 0, 0.165);
-  add(j3, rbox(0.52, 0.29, 0.28, 0.07), M.orange, -0.04, 0.02, 0);
-  for (const [y, z] of [[0.075, 0.07], [0.075, -0.07], [-0.055, 0]]) {
-    add(j3, cylX(0.052, 0.052, -0.45, -0.3), M.graphite, 0, y, z);
-    add(j3, cylX(0.054, 0.054, -0.31, -0.295), M.steel, 0, y, z);
+  add(j3, cylZ(0.125, 0.235, 64), M.orange);
+  add(j3, cylZ(0.078, 0.07), M.graphite, 0, 0, 0.15);
+  add(j3, cylZ(0.084, 0.01), M.steel, 0, 0, 0.121);
+  add(j3, rbox(0.38, 0.215, 0.205, 0.055), M.orange, -0.02, 0.01, 0);
+  for (const [y, z] of [[0.055, 0.05], [0.055, -0.05], [-0.045, 0]]) {
+    add(j3, cylX(0.036, 0.036, -0.3, -0.2), M.graphite, 0, y, z);
+    add(j3, cylX(0.038, 0.038, -0.218, -0.206), M.steel, 0, y, z);
   }
   // wire feeder on top of the forearm
-  add(j3, rbox(0.24, 0.12, 0.17, 0.025), M.graphite, -0.08, 0.22, 0);
-  add(j3, cylZ(0.07, 0.03), M.navy, -0.08, 0.22, 0.1);
-  add(j3, cylX(0.1, 0.088, 0.18, J4_X), M.orange);
-  add(j3, cylX(0.096, 0.096, J4_X - 0.012, J4_X + 0.004), M.graphite);
-  // cable dress pack
+  add(j3, rbox(0.19, 0.1, 0.13, 0.022), M.graphite, -0.04, 0.16, 0);
+  add(j3, cylZ(0.052, 0.024), M.navy, -0.04, 0.16, 0.076);
+  add(j3, cylX(0.094, 0.088, 0.14, J4_X), M.orange);
+  add(j3, cylX(0.092, 0.092, J4_X - 0.012, J4_X + 0.004), M.graphite);
+  // cable dress pack, following the forearm
   {
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.02, 0.22, 0.07), new THREE.Vector3(0.18, 0.2, 0.07),
-      new THREE.Vector3(0.5, 0.14, 0.06), new THREE.Vector3(L2 - 0.02, 0.07, 0.035),
+      new THREE.Vector3(0.03, 0.165, 0.04), new THREE.Vector3(0.18, 0.155, 0.045),
+      new THREE.Vector3(0.5, 0.125, 0.04), new THREE.Vector3(L2 - 0.02, 0.09, 0.03),
     ]);
-    add(j3, new THREE.TubeGeometry(curve, 48, 0.017, 12, false), M.rubber);
+    add(j3, new THREE.TubeGeometry(curve, 48, 0.019, 12, false), M.rubber);
   }
 
   // J4 — forearm roll
   const j4 = new THREE.Group(); j4.position.x = J4_X; j3.add(j4);
-  add(j4, cylX(0.084, 0.072, 0, L2 - J4_X - 0.1), M.orange);
-  for (const s of [1, -1]) add(j4, rbox(0.17, 0.13, 0.035, 0.015), M.orange, L2 - J4_X - 0.04, 0, s * 0.07);
+  add(j4, cylX(0.086, 0.078, 0, L2 - J4_X - 0.1), M.orange);
+  for (const s of [1, -1]) add(j4, rbox(0.21, 0.15, 0.04, 0.02), M.orange, L2 - J4_X - 0.04, 0, s * 0.078);
 
   // J5 — wrist bend
   const j5 = new THREE.Group(); j5.position.x = L2 - J4_X; j4.add(j5);
-  add(j5, cylZ(0.058, 0.106), M.graphite);
-  add(j5, cylZ(0.04, 0.16), M.steel);
-  add(j5, cylX(0.05, 0.046, 0, 0.1), M.orange);
+  add(j5, cylZ(0.068, 0.114), M.graphite);
+  add(j5, cylZ(0.046, 0.21), M.steel);
+  add(j5, cylX(0.064, 0.058, 0, 0.1), M.orange);
 
   // J6 — flange + welding torch
-  const j6 = new THREE.Group(); j6.position.x = J6_X; j5.add(j6);
+  const j6 = new THREE.Group(); j6.position.x = J6_X; j6.scale.setScalar(TORCH_SCALE); j5.add(j6);
   add(j6, cylX(0.052, 0.052, -0.02, 0.0), M.steel);
   add(j6, rbox(0.05, 0.075, 0.075, 0.012), M.graphite, 0.025, 0, 0);
   add(j6, cylX(0.027, 0.027, 0.05, 0.27), M.rubber);
@@ -281,23 +285,23 @@ export function createRobotScene(container, options = {}) {
   }
   // Tool centre point (arc point) expressed in the J5 frame (J6 roll = 0)
   const TCP_LOCAL = neckEnd.clone().addScaledVector(neckDir, 0.065 + 0.024);
-  const TIP_J5 = new THREE.Vector2(J6_X + TCP_LOCAL.x, TCP_LOCAL.y);
+  const TIP_J5 = new THREE.Vector2(J6_X + TCP_LOCAL.x * TORCH_SCALE, TCP_LOCAL.y * TORCH_SCALE);
   const tcpMarker = new THREE.Object3D(); tcpMarker.position.copy(TCP_LOCAL); j6.add(tcpMarker);
 
   // ============================================================== POSITIONER
   const positioner = new THREE.Group();
   positioner.position.set(TT.x, 0, 0);
   scene.add(positioner);
-  add(positioner, rbox(1.45, 0.05, 1.45, 0.02), M.graphite, 0, 0.025, 0);
-  add(positioner, new THREE.CylinderGeometry(0.28, 0.34, TT.y - 0.1, 48), M.darkSteel, 0, 0.05 + (TT.y - 0.1) / 2, 0);
-  add(positioner, new THREE.CylinderGeometry(0.36, 0.36, 0.05, 48), M.orange, 0, TT.y - 0.06, 0);
-  add(positioner, rbox(0.24, 0.3, 0.24, 0.03), M.graphite, -0.52, 0.2, 0.5); // operator station
+  add(positioner, rbox(1.16, 0.045, 1.16, 0.02), M.graphite, 0, 0.025, 0);
+  add(positioner, new THREE.CylinderGeometry(0.2, 0.26, TT.y - 0.1, 48), M.darkSteel, 0, 0.05 + (TT.y - 0.1) / 2, 0);
+  add(positioner, new THREE.CylinderGeometry(0.28, 0.28, 0.05, 48), M.orange, 0, TT.y - 0.06, 0);
+  add(positioner, rbox(0.17, 0.26, 0.15, 0.02), M.graphite, -0.45, 0.17, 0.46); // operator station
   {
-    const beacon = add(positioner, new THREE.CylinderGeometry(0.025, 0.025, 0.4, 16), M.darkSteel, -0.52, 0.55, 0.5);
+    const beacon = add(positioner, new THREE.CylinderGeometry(0.014, 0.014, 0.4, 16), M.darkSteel, -0.45, 0.48, 0.46);
     beacon.castShadow = false;
-    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.06, 16),
+    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.05, 16),
       new THREE.MeshBasicMaterial({ color: new THREE.Color(0.2, 1.6, 0.5), toneMapped: false }));
-    lamp.position.set(-0.52, 0.78, 0.5); positioner.add(lamp);
+    lamp.position.set(-0.45, 0.7, 0.46); positioner.add(lamp);
   }
 
   const turntable = new THREE.Group();
@@ -438,7 +442,9 @@ export function createRobotScene(container, options = {}) {
 
   // ===================================================================== IK
   const joint = { t1: 0, t2: 0, t3: 0, t5: 0 };
-  function solveIK(T, tilt) {
+  const target = new THREE.Vector3();
+  function solveIK(worldT, tilt) {
+    const T = target.copy(worldT).divideScalar(ROBOT_SCALE); // into the robot's own units
     const t1 = Math.atan2(-T.z, T.x);
     const r = Math.hypot(T.x, T.z);
     const psi = -Math.PI / 2 + tilt;       // nozzle direction in arm plane
@@ -461,7 +467,7 @@ export function createRobotScene(container, options = {}) {
   // The torch angle never changes, so the arm keeps the same posture through the whole cycle.
   const tool = { p: new THREE.Vector3(), tilt: -SEAM.side * WORK_TILT };
   // Waiting point, clear of the divider wall and fixtures while the table turns
-  const CLEAR = new THREE.Vector3(0.92, 1.06, 0);
+  const CLEAR = new THREE.Vector3(0.68, 0.98, 0);
   const status = { arc: false };
   const tmpV = new THREE.Vector3();
   const from = new THREE.Vector3(), to = new THREE.Vector3();

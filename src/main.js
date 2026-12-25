@@ -192,8 +192,8 @@ async function setupRobot() {
       background: 0xeaeef2,
       // copy sits on the left (desktop) / top (portrait), so the cell is framed right / lower
       framing: (a) => (a >= 1.15
-        ? { shiftX: a > 1.6 ? 0.2 : 0.17, shiftY: 0.03, dist: 8.4 * clamp(1.75 / a, 0.95, 1.3) }
-        : { shiftX: 0.03, shiftY: 0.2, dist: 7.2 * clamp(1.25 / a, 1.1, 2.05) }),
+        ? { shiftX: 0.24, shiftY: 0.03, dist: 7.4 * clamp(1.75 / a, 0.95, 1.3) }
+        : { shiftX: 0.03, shiftY: 0.2, dist: 6.4 * clamp(1.25 / a, 1.1, 2.05) }),
     });
   } catch (err) {
     console.error('[ventek] WebGL scene failed', err);

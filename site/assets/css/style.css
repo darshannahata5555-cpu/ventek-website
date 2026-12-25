@@ -147,6 +147,7 @@ address { font-style: normal; }
 .hero__inner { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding-top: calc(var(--nav-h) + clamp(40px, 8vh, 96px)); padding-bottom: clamp(28px, 4vh, 44px); pointer-events: none; }
 .hero__inner a, .hero__inner .hero__copy, .hero__inner p { pointer-events: auto; }
 .hero__copy { max-width: 720px; }
+@media (min-width: 1024px) { .hero__copy { max-width: min(720px, 50vw); } } /* keeps the headline clear of the robot */
 .hero__title { margin-top: 22px; font-size: var(--fs-h1); line-height: 1.04; letter-spacing: -0.04em; font-weight: 500; }
 .hero__title .mute { color: #7c8896; }
 .hero__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 20px 24px; margin-top: 36px; }
