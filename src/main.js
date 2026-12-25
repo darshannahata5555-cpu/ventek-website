@@ -63,7 +63,6 @@ function buildProjects() {
       </div>
       <p class="pcard__tag">${esc(p.tag)}</p>
       <h3>${esc(p.title)}</h3>
-      <p class="pcard__client">${esc(p.client)}</p>
     </a>`).join('');
 
   const btn = $('#projects-more');
@@ -131,7 +130,7 @@ function setupNav() {
   });
 
   const links = $$('[data-nav]');
-  ['about', 'solutions', 'projects', 'facility', 'clients', 'contact'].forEach((id) => {
+  ['about', 'solutions', 'projects', 'facility', 'contact'].forEach((id) => {
     const sec = document.getElementById(id);
     if (!sec) return;
     ScrollTrigger.create({
@@ -337,7 +336,6 @@ function setupLightbox() {
     media.innerHTML = imgs.map((src, k) => `<img src="${esc(src)}" alt="${esc(p.title)}${k ? ' (3D design)' : ''}" />`).join('');
     $('#lb-tag').textContent = p.tag;
     $('#lb-title').textContent = p.title;
-    $('#lb-client').textContent = p.client;
     $('#lb-desc').textContent = p.desc;
     $('#lb-specs').innerHTML = p.specs.map((s) => `<li>${esc(s)}</li>`).join('');
     open(false);

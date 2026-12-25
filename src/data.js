@@ -3,8 +3,7 @@ const P = 'assets/img/projects/';
 
 export const PROJECTS = [
   {
-    title: 'Chassis Welding Line',
-    client: 'End customer: Mahindra & Mahindra',
+    title: 'Long Member Chassis Welding Line',
     tag: 'Robotic welding line',
     img: P + 'chassis-line.webp',
     desc: 'A complete welding line for vehicle chassis frames, built around a sequence of dedicated welding fixtures and stations.',
@@ -12,7 +11,6 @@ export const PROJECTS = [
   },
   {
     title: 'Heavy Axle Welding Line',
-    client: 'End customer: Tata',
     tag: 'Robotic welding line',
     img: P + 'axle-line.webp',
     desc: 'A multi-cell welding line for heavy axles, laid out as a continuous flow of enclosed welding cells.',
@@ -20,7 +18,6 @@ export const PROJECTS = [
   },
   {
     title: 'Cargo Welding Line',
-    client: 'Mahindra',
     tag: 'Welding line',
     img: P + 'cargo-line.webp',
     desc: 'Welding lines for pickup cargo bodies, covering the side panel, front panel and tail gate, engineered from layout to commissioning.',
@@ -28,7 +25,6 @@ export const PROJECTS = [
   },
   {
     title: 'Door Sash Robotic TIG Welding',
-    client: 'End customer: Toyota',
     tag: 'Robotic TIG welding',
     img: P + 'door-sash-tig.webp',
     desc: 'A twin-robot TIG welding cell for automotive door sashes, welding thin-gauge sheet.',
@@ -36,7 +32,6 @@ export const PROJECTS = [
   },
   {
     title: 'Aluminium Panel Welding Line',
-    client: 'Robotic line · 12 welding robots',
     tag: 'Robotic welding line',
     img: P + 'aluminium-panel-line.webp',
     gallery: [P + 'aluminium-panel-line.webp', P + 'aluminium-panel-render.webp'],
@@ -45,7 +40,6 @@ export const PROJECTS = [
   },
   {
     title: 'Solar Park Mounting Bracket Welding Line',
-    client: 'Solar & renewables',
     tag: 'Robotic welding line',
     img: P + 'solar-bracket-line.webp',
     desc: 'A line of robotic welding cells producing mounting brackets for solar parks, laid out as a series of enclosed cells.',
@@ -53,7 +47,6 @@ export const PROJECTS = [
   },
   {
     title: 'Robotic Welding Cell for Seat Structures',
-    client: 'DSC, Chakan',
     tag: 'Robotic welding cell',
     img: P + 'seat-cell-photo.webp',
     gallery: [P + 'seat-cell-photo.webp', P + 'seat-cell-render.webp'],
@@ -62,7 +55,6 @@ export const PROJECTS = [
   },
   {
     title: 'Aluminium Welding Robotic Cell',
-    client: 'Chasys Automotive',
     tag: 'Robotic welding cell',
     img: P + 'aluminium-cell.webp',
     desc: 'Robotic welding cells for aluminium automotive components, with enclosed and safeguarded cell designs.',
@@ -70,7 +62,6 @@ export const PROJECTS = [
   },
   {
     title: 'Spot Welding Robotic Cell',
-    client: 'Autogen, India',
     tag: 'Robotic spot welding',
     img: P + 'spot-welding-cell.webp',
     desc: 'Robotic spot welding cells for sheet-metal automotive parts, laid out with safeguarded loading zones and fixtures.',
@@ -78,7 +69,6 @@ export const PROJECTS = [
   },
   {
     title: '3W Cabin Assembly',
-    client: 'Greaves',
     tag: 'Assembly & welding fixtures',
     img: P + 'cabin-assembly.webp',
     desc: 'Assembly and welding fixtures for a three-wheeler cabin, engineered around the full cabin geometry and shop-floor layout.',
@@ -86,7 +76,6 @@ export const PROJECTS = [
   },
   {
     title: '2W Frame Assembly',
-    client: 'Kinetic Green',
     tag: 'Electric mobility',
     img: P + 'two-wheeler-assembly.webp',
     desc: 'A set of welding and assembly fixtures for an electric two-wheeler frame.',
@@ -94,15 +83,13 @@ export const PROJECTS = [
   },
   {
     title: 'Exhaust System Welding Lines',
-    client: 'Katcon · Dinex, India',
     tag: 'Welding fixtures & SPMs',
     img: P + 'exhaust-line.webp',
     desc: 'Welding fixtures and special purpose machines for automotive exhaust systems, delivered for two leading exhaust manufacturers.',
-    specs: ['Exhaust system welding line: Katcon', 'Exhaust system welding line: Dinex, India', 'Welding fixtures and SPMs'],
+    specs: ['Exhaust system welding lines', 'Welding fixtures and SPMs'],
   },
   {
     title: 'Aluminium Bicycle Frame Welding Line',
-    client: 'Bicycle manufacturing',
     tag: 'Welding line',
     img: P + 'bicycle-frame-line.webp',
     desc: 'A welding line for aluminium bicycle frames, combining enclosed welding stations, sub-assembly fixtures and racks.',
@@ -110,7 +97,6 @@ export const PROJECTS = [
   },
   {
     title: 'Laser Cutting Fixtures for Hot-Stamped BIW Parts',
-    client: 'Customer: Autogen, India',
     tag: 'Fixtures',
     img: P + 'laser-fixtures.webp',
     desc: 'A family of precision fixtures for laser cutting hot-stamped body-in-white parts.',
@@ -118,19 +104,17 @@ export const PROJECTS = [
   },
   {
     title: 'Clinching Presses',
-    client: 'Chasys Automotive',
     tag: 'Presses & SPMs',
     img: P + 'clinching-presses.webp',
-    desc: 'A series of clinching presses with operator HMIs, built for Chasys Automotive.',
+    desc: 'A series of clinching presses with operator HMIs.',
     specs: ['Clinching presses', 'PLC system with HMI', 'Safety light curtains', 'Data traceability'],
   },
   {
     title: 'Seat Welding Fixtures & SPMs',
-    client: 'DSC · W610 programme',
     tag: 'Fixtures, SPMs & traceability',
     img: P + 'seat-spm.webp',
     desc: 'Manual welding fixtures and special purpose machines for an automotive seat programme, with data traceability built in.',
-    specs: ['Auto inspection gauge with barcode printer, PLC and display', 'Recliner angle checking SPM for 4-way driver seat', 'Torqueing station with data traceability', 'Manual seat welding fixtures'],
+    specs: ['Auto inspection gauge with barcode printer, PLC and display', 'Recliner angle checking SPM for 4-way driver seat', 'Torquing station with data traceability', 'Manual seat welding fixtures'],
   },
 ];
 
